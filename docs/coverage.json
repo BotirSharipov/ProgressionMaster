@@ -1,0 +1,1132 @@
+{
+ "game": "0.28.0.15",
+ "objectives": 2853,
+ "tiers": 18079,
+ "xpCap": 62577,
+ "xpImplemented": 58995,
+ "guideResolved": 1492,
+ "guideUnresolved": {
+  "Slayer Level Up": 2,
+  "Museum Donations": 3,
+  "Accessory Bag": 48,
+  "Collect unique Mob Types": 5,
+  "Complete Golemforge Chapter III": 1,
+  "Complete Deep Caverns Chapter IV": 1,
+  "Complete Fishing Outpost Chapter III": 1,
+  "Collections": 10,
+  "Defeat Slayers": 2,
+  "Defeat Arachne": 2,
+  "Museum Progression": 59,
+  "Personal Bank Upgrades": 2,
+  "Undead Essence Shop": 1,
+  "Timecharms": 1,
+  "Rift Guide": 1,
+  "Pet Score": 2,
+  "Bank Upgrades": 5,
+  "Chocolate Factory Prestige": 1,
+  "Mythic Chocolate Rabbits": 1,
+  "Refines Jyrre": 1,
+  "Refined Dark Cacao": 1,
+  "Bestiary Progress": 1,
+  "Wriggling Larva": 1,
+  "Metaphysical Serum": 1,
+  "Complete Dungeons": 2,
+  "Dragon Essence Shop": 2,
+  "Bestiary Progression": 2,
+  "Anita's Shop Upgrades": 2,
+  "Abiphone Contacts": 1,
+  "Taming Cap Increases": 1,
+  "McGrubber's Burger": 1,
+  "Fossil Research": 1,
+  "Ice Essence Shop": 1,
+  "Defeat Kuudra": 1,
+  "Reaper Peppers": 1
+ },
+ "unmappedItemRequirements": {
+  "TROPHY_FISHING": 24,
+  "EASTER_RABBIT": 1,
+  "DUNGEON_BOSS_COLLECTION": 7,
+  "MELODY_HAIR": 1
+ },
+ "gearWithoutKnownSource": [
+  "AIMING_BOW",
+  "ANUBIS",
+  "ARCHER_DUNGEON_ABILITY_2",
+  "ARCHER_DUNGEON_ABILITY_3",
+  "AXE_PREVIEW",
+  "BIGGER_SPRING_BOOTS",
+  "BIG_SPRING_BOOTS",
+  "BOSS",
+  "CUTLASS",
+  "DASHING_BOOTS",
+  "DEADGEHOG_HELMET",
+  "DUNGEON_HAMMER",
+  "ELECTRIC_WAND_ITEM",
+  "EMPEROR_HEAD",
+  "EMPEROR_LEGGINGS",
+  "EMPEROR_ROBES",
+  "EMPEROR_SHOES",
+  "ENDERMAN_HAT",
+  "FALLEN_STAR_BOOTS",
+  "FALLEN_STAR_CHESTPLATE",
+  "FALLEN_STAR_LEGGINGS",
+  "FEROCITY_SWORD_150",
+  "FEROCITY_SWORD_50",
+  "FULL_TREE_AXE",
+  "GATEWAY_WAND",
+  "GHAST_BOOTS",
+  "GHAST_CHESTPLATE",
+  "GHAST_LEGGINGS",
+  "GHOST_THROWING_AXE",
+  "HARVESTING_SWORD",
+  "HEALING_CIRCLE_ITEM",
+  "HORSEMAN_SCYTHE",
+  "HYDRA1_BOOTS",
+  "HYDRA1_CHESTPLATE",
+  "HYDRA1_LEGGINGS",
+  "KINDRED",
+  "MEGA_LUCK",
+  "MINOS_HUNTER_BOOTS",
+  "MINOS_HUNTER_CHESTPLATE",
+  "MINOS_HUNTER_HELMET",
+  "MINOS_HUNTER_LEGGINGS",
+  "NETHERITE_HELMET",
+  "NOVA_SWORD",
+  "POLYMORPH_WAND",
+  "RAYGUN",
+  "SEA_ARCHER_HELMET",
+  "SEA_WALKER_BOOTS",
+  "SEA_WALKER_CHESTPLATE",
+  "SEA_WALKER_HELMET",
+  "SEA_WALKER_LEGGINGS",
+  "SEISMIC_WAVE_STICK",
+  "SKELETON_LORD_BOW",
+  "SPEED_RACER",
+  "STAR_BOOTS",
+  "STAR_CHESTPLATE",
+  "STAR_HELMET",
+  "STAR_LEGGINGS",
+  "STAR_SWORD",
+  "STAR_SWORD_3000",
+  "STAR_SWORD_9000",
+  "SWEEP_AXE",
+  "SWORD_OF_THE_MULTIVERSE",
+  "TEST_VAMPIRE_CHESTPLATE",
+  "TEST_WAND_WEAPON",
+  "THROWING_AXE",
+  "TITAN_BOOTS",
+  "TITAN_CHESTPLATE",
+  "TITAN_HELMET",
+  "TITAN_LEGGINGS",
+  "VANGUARD_BOOTS",
+  "VANGUARD_CHESTPLATE",
+  "VANGUARD_HELMET",
+  "VANGUARD_LEGGINGS",
+  "VENOMOUS_SWORD",
+  "VOODOO",
+  "WATCHER_EYE",
+  "ZOOM_PICKAXE"
+ ],
+ "categories": {
+  "accessories": 168,
+  "bestiary": 361,
+  "collections": 91,
+  "combat": 28,
+  "crimson": 13,
+  "dungeons": 35,
+  "events": 37,
+  "farming": 75,
+  "fishing": 43,
+  "foraging": 53,
+  "hunting": 344,
+  "mining": 78,
+  "minions": 73,
+  "museum": 987,
+  "pets": 93,
+  "quests": 277,
+  "rift": 73,
+  "skills": 12,
+  "slayers": 12
+ },
+ "tasks": [
+  {
+   "task": "skill_level",
+   "name": "Skill Level Up",
+   "group": "Core",
+   "cap": 8710,
+   "implemented": 8710,
+   "objectives": 10
+  },
+  {
+   "task": "museum",
+   "name": "Museum Progression",
+   "group": "Core",
+   "cap": 3698,
+   "implemented": 3699,
+   "objectives": 647
+  },
+  {
+   "task": "fairy_souls",
+   "name": "Fairy Souls",
+   "group": "Core",
+   "cap": 590,
+   "implemented": 590,
+   "objectives": 1
+  },
+  {
+   "task": "accessory_bag",
+   "name": "Accessory Bag",
+   "group": "Core",
+   "cap": 2304,
+   "implemented": 1430,
+   "objectives": 145
+  },
+  {
+   "task": "pet_score",
+   "name": "Pet Score",
+   "group": "Core",
+   "cap": 1575,
+   "implemented": 1662,
+   "objectives": 90
+  },
+  {
+   "task": "collections",
+   "name": "Collections",
+   "group": "Core",
+   "cap": 3168,
+   "implemented": 3168,
+   "objectives": 91
+  },
+  {
+   "task": "minions",
+   "name": "Craft Minions",
+   "group": "Core",
+   "cap": 3443,
+   "implemented": 3621,
+   "objectives": 69
+  },
+  {
+   "task": "bank",
+   "name": "Bank Upgrades",
+   "group": "Core",
+   "cap": 200,
+   "implemented": 200,
+   "objectives": 1
+  },
+  {
+   "task": "travel_scrolls",
+   "name": "Fast Travels Unlocked",
+   "group": "Core",
+   "cap": 405,
+   "implemented": 555,
+   "objectives": 37
+  },
+  {
+   "task": "mining_fiesta",
+   "name": "Mining Fiesta",
+   "group": "Event",
+   "cap": 200,
+   "implemented": 200,
+   "objectives": 1
+  },
+  {
+   "task": "fishing_festival",
+   "name": "Fishing Festival",
+   "group": "Event",
+   "cap": 100,
+   "implemented": 100,
+   "objectives": 1
+  },
+  {
+   "task": "spooky_festival",
+   "name": "Spooky Festival",
+   "group": "Event",
+   "cap": 225,
+   "implemented": 225,
+   "objectives": 1
+  },
+  {
+   "task": "hoppity",
+   "name": "Hoppity's Hunt",
+   "group": "Event",
+   "cap": 285,
+   "implemented": 285,
+   "objectives": 3
+  },
+  {
+   "task": "jacob_gold",
+   "name": "Jacob's Farming Contest",
+   "group": "Event",
+   "cap": 130,
+   "implemented": 130,
+   "objectives": 13
+  },
+  {
+   "task": "shop_spooky_festival",
+   "name": "Spooky Festival Perk Shop",
+   "group": "Event",
+   "cap": 49,
+   "implemented": 49,
+   "objectives": 4
+  },
+  {
+   "task": "shop_season_of_jerry",
+   "name": "Season of Jerry Perk Shop",
+   "group": "Event",
+   "cap": 49,
+   "implemented": 49,
+   "objectives": 4
+  },
+  {
+   "task": "shop_fishing_festival",
+   "name": "Fishing Festival Perk Shop",
+   "group": "Event",
+   "cap": 49,
+   "implemented": 49,
+   "objectives": 4
+  },
+  {
+   "task": "shop_mining_fiesta",
+   "name": "Mining Fiesta Perk Shop",
+   "group": "Event",
+   "cap": 49,
+   "implemented": 49,
+   "objectives": 4
+  },
+  {
+   "task": "shop_mythological_ritual",
+   "name": "Mythological Ritual Perk Shop",
+   "group": "Event",
+   "cap": 49,
+   "implemented": 49,
+   "objectives": 4
+  },
+  {
+   "task": "shop_harvest_feast",
+   "name": "Harvest Feast Shop",
+   "group": "Event",
+   "cap": 49,
+   "implemented": 49,
+   "objectives": 4
+  },
+  {
+   "task": "harvest_seasoning",
+   "name": "Harvest Feast Seasoning",
+   "group": "Event",
+   "cap": 100,
+   "implemented": 100,
+   "objectives": 1
+  },
+  {
+   "task": "year_witch",
+   "name": "Year of the Witch",
+   "group": "Event",
+   "cap": 105,
+   "implemented": 105,
+   "objectives": 1
+  },
+  {
+   "task": "catacombs_level",
+   "name": "Catacombs Level Up",
+   "group": "Dungeon",
+   "cap": 1220,
+   "implemented": 1220,
+   "objectives": 1
+  },
+  {
+   "task": "class_level",
+   "name": "Class Level Up",
+   "group": "Dungeon",
+   "cap": 1000,
+   "implemented": 1000,
+   "objectives": 5
+  },
+  {
+   "task": "complete_dungeons",
+   "name": "Complete Dungeons",
+   "group": "Dungeon",
+   "cap": 540,
+   "implemented": 540,
+   "objectives": 2
+  },
+  {
+   "task": "boss_collections",
+   "name": "Boss Collections",
+   "group": "Slaying",
+   "cap": 1015,
+   "implemented": 1015,
+   "objectives": 8
+  },
+  {
+   "task": "essence_undead",
+   "name": "Undead Essence Shop",
+   "group": "Essence Shop",
+   "cap": 128,
+   "implemented": 128,
+   "objectives": 8
+  },
+  {
+   "task": "essence_wither",
+   "name": "Wither Essence Shop",
+   "group": "Essence Shop",
+   "cap": 161,
+   "implemented": 161,
+   "objectives": 7
+  },
+  {
+   "task": "essence_dragon",
+   "name": "Dragon Essence Shop",
+   "group": "Essence Shop",
+   "cap": 185,
+   "implemented": 185,
+   "objectives": 9
+  },
+  {
+   "task": "essence_spider",
+   "name": "Spider Essence Shop",
+   "group": "Essence Shop",
+   "cap": 126,
+   "implemented": 126,
+   "objectives": 5
+  },
+  {
+   "task": "essence_ice",
+   "name": "Ice Essence Shop",
+   "group": "Essence Shop",
+   "cap": 121,
+   "implemented": 121,
+   "objectives": 5
+  },
+  {
+   "task": "essence_crimson",
+   "name": "Crimson Essence Shop",
+   "group": "Essence Shop",
+   "cap": 194,
+   "implemented": 194,
+   "objectives": 8
+  },
+  {
+   "task": "essence_gold",
+   "name": "Gold Essence Shop",
+   "group": "Essence Shop",
+   "cap": 188,
+   "implemented": 188,
+   "objectives": 6
+  },
+  {
+   "task": "essence_diamond",
+   "name": "Diamond Essence Shop",
+   "group": "Essence Shop",
+   "cap": 226,
+   "implemented": 226,
+   "objectives": 6
+  },
+  {
+   "task": "essence_forest",
+   "name": "Forest Essence Shop",
+   "group": "Essence Shop",
+   "cap": 171,
+   "implemented": 171,
+   "objectives": 6
+  },
+  {
+   "task": "essence_fossil",
+   "name": "Fossil Essence Shop",
+   "group": "Essence Shop",
+   "cap": 226,
+   "implemented": 226,
+   "objectives": 6
+  },
+  {
+   "task": "essence_safari",
+   "name": "Safari Essence Shop",
+   "group": "Essence Shop",
+   "cap": 414,
+   "implemented": 416,
+   "objectives": 12
+  },
+  {
+   "task": "slayer_level",
+   "name": "Slayer Level Up",
+   "group": "Slaying",
+   "cap": 3825,
+   "implemented": 3825,
+   "objectives": 6
+  },
+  {
+   "task": "defeat_slayers",
+   "name": "Defeat Slayers",
+   "group": "Slaying",
+   "cap": 1200,
+   "implemented": 1200,
+   "objectives": 6
+  },
+  {
+   "task": "bestiary",
+   "name": "Bestiary Progress",
+   "group": "Slaying",
+   "cap": 5635,
+   "implemented": 5307,
+   "objectives": 361
+  },
+  {
+   "task": "mythological_kills",
+   "name": "Mythological Creatures",
+   "group": "Slaying",
+   "cap": 100,
+   "implemented": 100,
+   "objectives": 1
+  },
+  {
+   "task": "slay_dragons",
+   "name": "Slay Dragons",
+   "group": "Slaying",
+   "cap": 200,
+   "implemented": 200,
+   "objectives": 7
+  },
+  {
+   "task": "defeat_kuudra",
+   "name": "Defeat Kuudra",
+   "group": "Slaying",
+   "cap": 300,
+   "implemented": 300,
+   "objectives": 1
+  },
+  {
+   "task": "defeat_arachne",
+   "name": "Defeat Arachne",
+   "group": "Slaying",
+   "cap": 60,
+   "implemented": 60,
+   "objectives": 1
+  },
+  {
+   "task": "mob_types",
+   "name": "Collect Mob Types",
+   "group": "Slaying",
+   "cap": 35,
+   "implemented": 35,
+   "objectives": 1
+  },
+  {
+   "task": "hotm",
+   "name": "Heart of the Mountain",
+   "group": "Skill Related",
+   "cap": 1175,
+   "implemented": 1175,
+   "objectives": 1
+  },
+  {
+   "task": "powder",
+   "name": "Powder",
+   "group": "Skill Related",
+   "cap": 1942,
+   "implemented": 730,
+   "objectives": 3
+  },
+  {
+   "task": "commission_milestones",
+   "name": "Commission Milestones",
+   "group": "Skill Related",
+   "cap": 255,
+   "implemented": 255,
+   "objectives": 1
+  },
+  {
+   "task": "nucleus",
+   "name": "Crystal Nucleus Runs",
+   "group": "Skill Related",
+   "cap": 200,
+   "implemented": 200,
+   "objectives": 1
+  },
+  {
+   "task": "potm",
+   "name": "Peak of the Mountain",
+   "group": "Skill Related",
+   "cap": 1000,
+   "implemented": 1000,
+   "objectives": 1
+  },
+  {
+   "task": "fossil_research",
+   "name": "Fossil Research",
+   "group": "Skill Related",
+   "cap": 80,
+   "implemented": 80,
+   "objectives": 1
+  },
+  {
+   "task": "corpse_milestones",
+   "name": "Corpse Milestones",
+   "group": "Skill Related",
+   "cap": 140,
+   "implemented": 140,
+   "objectives": 1
+  },
+  {
+   "task": "anita",
+   "name": "Anita's Shop Upgrades",
+   "group": "Skill Related",
+   "cap": 250,
+   "implemented": 250,
+   "objectives": 2
+  },
+  {
+   "task": "garden_level",
+   "name": "Garden Level",
+   "group": "Skill Related",
+   "cap": 140,
+   "implemented": 140,
+   "objectives": 1
+  },
+  {
+   "task": "visitors_unique",
+   "name": "Garden Visitors Served",
+   "group": "Skill Related",
+   "cap": 48,
+   "implemented": 96,
+   "objectives": 1
+  },
+  {
+   "task": "visitors_offers",
+   "name": "Offers Accepted",
+   "group": "Skill Related",
+   "cap": 90,
+   "implemented": 90,
+   "objectives": 1
+  },
+  {
+   "task": "crop_upgrades",
+   "name": "Crop Upgrades",
+   "group": "Skill Related",
+   "cap": 117,
+   "implemented": 117,
+   "objectives": 13
+  },
+  {
+   "task": "crop_milestones",
+   "name": "Garden Crop Milestones Reached",
+   "group": "Skill Related",
+   "cap": 598,
+   "implemented": 598,
+   "objectives": 13
+  },
+  {
+   "task": "garden_plots",
+   "name": "Garden Unlocked Plots",
+   "group": "Skill Related",
+   "cap": 120,
+   "implemented": 120,
+   "objectives": 1
+  },
+  {
+   "task": "composter",
+   "name": "Composter Upgrades",
+   "group": "Skill Related",
+   "cap": 305,
+   "implemented": 305,
+   "objectives": 5
+  },
+  {
+   "task": "greenhouse_upgrades",
+   "name": "Greenhouse Upgrades",
+   "group": "Skill Related",
+   "cap": 100,
+   "implemented": 100,
+   "objectives": 1
+  },
+  {
+   "task": "visitor_upgrades",
+   "name": "Visitor Upgrades",
+   "group": "Skill Related",
+   "cap": 55,
+   "implemented": 55,
+   "objectives": 1
+  },
+  {
+   "task": "dna_analysis_milestones",
+   "name": "DNA Analysis Milestones",
+   "group": "Skill Related",
+   "cap": 90,
+   "implemented": 90,
+   "objectives": 1
+  },
+  {
+   "task": "farming_chips",
+   "name": "Farming Chips",
+   "group": "Skill Related",
+   "cap": 410,
+   "implemented": 410,
+   "objectives": 10
+  },
+  {
+   "task": "sowdust",
+   "name": "Sowdust",
+   "group": "Skill Related",
+   "cap": 250,
+   "implemented": 250,
+   "objectives": 1
+  },
+  {
+   "task": "trophy_fish",
+   "name": "Trophy Fish",
+   "group": "Skill Related",
+   "cap": 1080,
+   "implemented": 1080,
+   "objectives": 18
+  },
+  {
+   "task": "trophy_frogs",
+   "name": "Trophy Frogs",
+   "group": "Skill Related",
+   "cap": 540,
+   "implemented": 540,
+   "objectives": 12
+  },
+  {
+   "task": "hub_fishing",
+   "name": "Hub Fishing Challenges",
+   "group": "Skill Related",
+   "cap": 21,
+   "implemented": 21,
+   "objectives": 6
+  },
+  {
+   "task": "ship_parts",
+   "name": "Ship Parts",
+   "group": "Skill Related",
+   "cap": 15,
+   "implemented": 15,
+   "objectives": 3
+  },
+  {
+   "task": "ship_crew",
+   "name": "Ship Crew",
+   "group": "Skill Related",
+   "cap": 20,
+   "implemented": 20,
+   "objectives": 1
+  },
+  {
+   "task": "hotf",
+   "name": "Heart of the Forest",
+   "group": "Skill Related",
+   "cap": 725,
+   "implemented": 725,
+   "objectives": 1
+  },
+  {
+   "task": "forest_whispers",
+   "name": "Forest Whispers",
+   "group": "Skill Related",
+   "cap": 620,
+   "implemented": 250,
+   "objectives": 1
+  },
+  {
+   "task": "desert_whispers",
+   "name": "Desert Whispers",
+   "group": "Skill Related",
+   "cap": 620,
+   "implemented": 250,
+   "objectives": 1
+  },
+  {
+   "task": "cotf",
+   "name": "Center of the Forest",
+   "group": "Skill Related",
+   "cap": 255,
+   "implemented": 250,
+   "objectives": 1
+  },
+  {
+   "task": "tree_gifts",
+   "name": "Tree Gift Milestones",
+   "group": "Skill Related",
+   "cap": 84,
+   "implemented": 84,
+   "objectives": 1
+  },
+  {
+   "task": "safari_milestones",
+   "name": "Safari Milestones",
+   "group": "Skill Related",
+   "cap": 220,
+   "implemented": 0,
+   "objectives": 1
+  },
+  {
+   "task": "attributes",
+   "name": "Attribute Levels",
+   "group": "Miscellaneous",
+   "cap": 3250,
+   "implemented": 3250,
+   "objectives": 325
+  },
+  {
+   "task": "timecharms",
+   "name": "Timecharms",
+   "group": "Miscellaneous",
+   "cap": 800,
+   "implemented": 800,
+   "objectives": 8
+  },
+  {
+   "task": "powers",
+   "name": "Unlocking Powers",
+   "group": "Miscellaneous",
+   "cap": 345,
+   "implemented": 345,
+   "objectives": 23
+  },
+  {
+   "task": "relays",
+   "name": "Upgraded Relays",
+   "group": "Miscellaneous",
+   "cap": 45,
+   "implemented": 45,
+   "objectives": 1
+  },
+  {
+   "task": "taming_cap",
+   "name": "Taming Cap Increases",
+   "group": "Miscellaneous",
+   "cap": 100,
+   "implemented": 100,
+   "objectives": 1
+  },
+  {
+   "task": "hootie",
+   "name": "Hootie Upgrades",
+   "group": "Miscellaneous",
+   "cap": 65,
+   "implemented": 65,
+   "objectives": 2
+  },
+  {
+   "task": "dojo",
+   "name": "The Dojo",
+   "group": "Miscellaneous",
+   "cap": 425,
+   "implemented": 425,
+   "objectives": 1
+  },
+  {
+   "task": "harp",
+   "name": "Harp Songs",
+   "group": "Miscellaneous",
+   "cap": 236,
+   "implemented": 236,
+   "objectives": 13
+  },
+  {
+   "task": "abiphone",
+   "name": "Abiphone Contacts",
+   "group": "Miscellaneous",
+   "cap": 850,
+   "implemented": 870,
+   "objectives": 87
+  },
+  {
+   "task": "community_shop",
+   "name": "Community Shop",
+   "group": "Miscellaneous",
+   "cap": 120,
+   "implemented": 120,
+   "objectives": 4
+  },
+  {
+   "task": "personal_bank",
+   "name": "Personal Bank Upgrades",
+   "group": "Miscellaneous",
+   "cap": 110,
+   "implemented": 110,
+   "objectives": 1
+  },
+  {
+   "task": "mage_reputation",
+   "name": "Mage Reputation",
+   "group": "Miscellaneous",
+   "cap": 75,
+   "implemented": 75,
+   "objectives": 1
+  },
+  {
+   "task": "barbarian_reputation",
+   "name": "Barbarian Reputation",
+   "group": "Miscellaneous",
+   "cap": 75,
+   "implemented": 75,
+   "objectives": 1
+  },
+  {
+   "task": "starlyn_sisters_levels",
+   "name": "Starlyn Sisters Levels",
+   "group": "Miscellaneous",
+   "cap": 40,
+   "implemented": 40,
+   "objectives": 1
+  },
+  {
+   "task": "beacon_tiers",
+   "name": "Beacon Tiers",
+   "group": "Miscellaneous",
+   "cap": 40,
+   "implemented": 40,
+   "objectives": 1
+  },
+  {
+   "task": "fish_family",
+   "name": "Fish Family",
+   "group": "Miscellaneous",
+   "cap": 45,
+   "implemented": 45,
+   "objectives": 1
+  },
+  {
+   "task": "carrolyn",
+   "name": "Carrolyn's Exportable Crops",
+   "group": "Miscellaneous",
+   "cap": 40,
+   "implemented": 40,
+   "objectives": 8
+  },
+  {
+   "task": "rift_guide",
+   "name": "Rift Guide",
+   "group": "Story",
+   "cap": 360,
+   "implemented": 189,
+   "objectives": 63
+  },
+  {
+   "task": "chapters",
+   "name": "Chapters",
+   "group": "Story",
+   "cap": 670,
+   "implemented": 670,
+   "objectives": 38
+  },
+  {
+   "task": "objectives",
+   "name": "Complete Objectives",
+   "group": "Story",
+   "cap": 202,
+   "implemented": 170,
+   "objectives": 34
+  },
+  {
+   "task": "consume_metaphysical_serum",
+   "name": "Metaphysical Serum",
+   "group": "Consumables",
+   "cap": 15,
+   "implemented": 15,
+   "objectives": 1
+  },
+  {
+   "task": "consume_reaper_pepper",
+   "name": "Reaper Pepper",
+   "group": "Consumables",
+   "cap": 50,
+   "implemented": 50,
+   "objectives": 1
+  },
+  {
+   "task": "consume_mcgrubbers_burger",
+   "name": "McGrubber's Burger",
+   "group": "Consumables",
+   "cap": 25,
+   "implemented": 25,
+   "objectives": 1
+  },
+  {
+   "task": "consume_wriggling_larva",
+   "name": "Wriggling Larva",
+   "group": "Consumables",
+   "cap": 25,
+   "implemented": 25,
+   "objectives": 1
+  },
+  {
+   "task": "consume_vial_of_venom",
+   "name": "Vial of Venom",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_festering_maggot",
+   "name": "Festering Maggot",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_refined_bottle_of_jyrre",
+   "name": "Refined Bottle of Jyrre",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_refined_dark_cacao_truffle",
+   "name": "Refined Dark Cacao Truffle",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_spotlite",
+   "name": "Spotlite",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_dwarven_os_ore_oats",
+   "name": "Dwarven O's Ore Oats",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_dwarven_os_block_bran",
+   "name": "Dwarven O's Block Bran",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_dwarven_os_gemstone_grahams",
+   "name": "Dwarven O's Gemstone Grahams",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_dwarven_os_metallic_minis",
+   "name": "Dwarven O's Metallic Minis",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_moby_duck_collectors_edition",
+   "name": "Moby-Duck: Collector's Edition",
+   "group": "Consumables",
+   "cap": 5,
+   "implemented": 5,
+   "objectives": 1
+  },
+  {
+   "task": "consume_brain_food",
+   "name": "Brain Food",
+   "group": "Consumables",
+   "cap": 25,
+   "implemented": 25,
+   "objectives": 1
+  },
+  {
+   "task": "consume_filled_rosewater_flask",
+   "name": "Filled Rosewater Flask",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_mound_of_seagrass",
+   "name": "Mound of Seagrass",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_hunting_toolkit",
+   "name": "Hunting Toolkit",
+   "group": "Consumables",
+   "cap": 2,
+   "implemented": 2,
+   "objectives": 1
+  },
+  {
+   "task": "consume_farming_toolkit",
+   "name": "Farming Toolkit",
+   "group": "Consumables",
+   "cap": 2,
+   "implemented": 2,
+   "objectives": 1
+  },
+  {
+   "task": "consume_very_moldy_bread",
+   "name": "Very Moldy Bread",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_isopod_husk",
+   "name": "Isopod Husk",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_bee_saliva",
+   "name": "Bee Saliva",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_divine_gift",
+   "name": "Divine Gift",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_bowl_of_fresh_air",
+   "name": "Bowl of Fresh Air",
+   "group": "Consumables",
+   "cap": 10,
+   "implemented": 10,
+   "objectives": 1
+  },
+  {
+   "task": "consume_liquid_tuning",
+   "name": "Liquid Tuning",
+   "group": "Consumables",
+   "cap": 8,
+   "implemented": 8,
+   "objectives": 1
+  }
+ ],
+ "warnings": [
+  "Zombie Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
+  "Spider Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
+  "Wolf Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
+  "Sven Packmaster: tier V added from the boss page; the task table omits it but its cap includes it",
+  "Enderman Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
+  "Blaze Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
+  "Vampire Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
+  "Rift Guide: 63 objectives at the published 3 XP do not reach the published cap of 360; XP per objective marked unverified.",
+  "icon missing: attribute.l49 -> SHARD_RAINBUG"
+ ]
+}

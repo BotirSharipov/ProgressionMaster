@@ -1,0 +1,16 @@
+{"epoch":1560275700,"note":"SkyBlock calendar: 12 months of 31 days, one day lasts 20 real minutes. Dates from the wiki pages Events and Time Systems.",
+"events":[
+{"id":"hoppitys_hunt","name":"Hoppity's Hunt","from":[1,1],"to":[3,31],"cat":"events","wiki":"Hoppity's Hunt","tip":"Collect the hidden eggs, buy from Hoppity and look for new Chocolate Rabbits."},
+{"id":"traveling_zoo_summer","name":"Traveling Zoo","from":[4,1],"to":[4,3],"cat":"pets","wiki":"Traveling Zoo","tip":"Oringo sells pets that raise your Pet Score."},
+{"id":"harvest_feast","name":"Harvest Feast","from":[7,1],"to":[9,31],"cat":"farming","wiki":"Harvest Feast","tip":"Farm the four in-season crops for Seasoning.","extend":"Grand Feast"},
+{"id":"spooky_festival","name":"Spooky Festival","from":[8,29],"to":[8,31],"cat":"events","wiki":"Spooky Festival","tip":"Reach a higher candy bracket than before."},
+{"id":"traveling_zoo_winter","name":"Traveling Zoo","from":[10,1],"to":[10,3],"cat":"pets","wiki":"Traveling Zoo","tip":"Oringo sells pets that raise your Pet Score."},
+{"id":"season_of_jerry","name":"Season of Jerry","from":[12,24],"to":[12,26],"cat":"events","wiki":"Season of Jerry","tip":"Defend Jerry's Workshop and open gifts."},
+{"id":"new_year","name":"New Year Celebration","from":[12,29],"to":[12,31],"cat":"events","wiki":"New Year Celebration","tip":"Take the free New Year Cake from the Baker."},
+{"id":"election_booth","name":"Mayor election opens","from":[6,27],"to":[6,28],"cat":"events","wiki":"Mayor","tip":"Vote in the Community Center."},
+{"id":"fishing_festival","name":"Fishing Festival","monthly":[1,3],"perk":"Fishing Festival","cat":"fishing","wiki":"Fishing Festival","tip":"Fish up sharks."},
+{"id":"mining_fiesta","name":"Mining Fiesta","always":true,"perk":"Mining Fiesta","cat":"mining","wiki":"Mining Fiesta","tip":"Mine for the 1,000,000 ore XP task and spend Mining Fiesta currency."},
+{"id":"mythological_ritual","name":"Mythological Ritual","always":true,"perk":"Mythological Ritual","cat":"combat","wiki":"Mythological Ritual","tip":"Dig burrows with a Griffin pet and an Ancestral Spade."},
+{"id":"jacobs_contest","name":"Jacob's Farming Contest","everyDays":3,"offset":1,"cat":"farming","wiki":"Jacob's Farming Contest","tip":"Contests run from xx:15 to xx:35. Aim for a first gold medal per crop."},
+{"id":"year_of_the_witch","name":"Year of the Witch","manual":true,"cat":"events","wiki":"Year of the Witch","tip":"One of the yearly events that rotate on a 12-year cycle."}
+]}

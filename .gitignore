@@ -1,0 +1,55 @@
+# Build output and Gradle caches
+.gradle/
+build/
+out/
+bin/
+*.class
+.kotlin/
+
+# Minecraft development runs, logs and crash data
+run/
+logs/
+*.log
+*.log.gz
+crash-reports/
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# Downloaded research data: wiki pages, Hypixel resources, cloned repositories
+tools/.cache/
+__pycache__/
+*.pyc
+
+# Editors and operating systems
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets.*
+local.properties
+.netrc
+.npmrc
+.claude/settings.local.json

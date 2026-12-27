@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "source": "https://github.com/Campionnn/SkyShards",
+  "commit": "de569c9ad9b6d4a2ff8de90ecebbf986ad9254bd",
+  "commitDate": "2026-12-26T23:49:57-08:00",
+  "license": "MIT",
+  "shardCount": 326,
+  "recipeCount": 132314,
+  "sha256": "70603e05dc676c6af3396dc45dc780ae2b40b5350b290f40fdbb9bf982ffc5bf",
+  "shardsPerLevel": {
+    "common": [
+      1,
+      3,
+      5,
+      6,
+      7,
+      8,
+      10,
+      14,
+      18,
+      24
+    ],
+    "uncommon": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      12,
+      16
+    ],
+    "rare": [
+      1,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      6,
+      8,
+      12
+    ],
+    "epic": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      7
+    ],
+    "legendary": [
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      3,
+      4,
+      5
+    ]
+  },
+  "modifierShards": {
+    "newt": "C35",
+    "salamander": "U8",
+    "lizardKing": "R8",
+    "leviathan": "E5",
+    "python": "R9",
+    "kingCobra": "R54",
+    "seaSerpent": "E32",
+    "tiamat": "L6",
+    "crocodile": "R45"
+  }
+}

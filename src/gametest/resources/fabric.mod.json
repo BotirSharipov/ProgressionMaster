@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "progressionmaster-gametest",
+  "version": "1.0.0",
+  "name": "ProgressionMaster game tests",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["dev.progressionmaster.gametest.ProgressionMasterGameTest"] }
+}

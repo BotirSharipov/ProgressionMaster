@@ -1,0 +1,11 @@
+* text=auto
+
+# The mod verifies these files by checksum, so their bytes must never change.
+src/main/resources/assets/progressionmaster/data/** -text
+tools/vendor/skyshards/** -text
+
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
