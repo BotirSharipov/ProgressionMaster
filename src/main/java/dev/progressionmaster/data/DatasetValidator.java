@@ -62,6 +62,11 @@ public final class DatasetValidator {
 				e.refs().stream().filter(r -> d.objective(r.obj()) == null).forEach(r -> problems.add("Guide uses unknown " + r.obj()));
 			}
 		}
+		for (ApiMap.Rule r : d.api().rules()) {
+			if (r.obj() != null ? d.objective(r.obj()) == null : r.task() == null || !d.tasks().containsKey(r.task())) {
+				problems.add("API mapping for unknown " + r.obj() + r.task());
+			}
+		}
 		problems.addAll(cycles(d));
 		return problems;
 	}

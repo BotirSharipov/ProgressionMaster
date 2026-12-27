@@ -1,5 +1,6 @@
 package dev.progressionmaster.profile;
 
+import dev.progressionmaster.sync.SyncReport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -38,11 +39,22 @@ public final class ProfileData {
 	/** Total SkyBlock XP reported by the game, or -1. */
 	public int skyblockXp = -1;
 	public long skyblockXpAt;
+	/** Finished tier numbers beyond the unbroken run, for objectives whose tiers come in any order. */
+	public Map<String, Set<Integer>> extraTiers = new HashMap<>();
 	/** Balances such as powder and essence. Never mixed with lifetime totals. */
 	public Map<String, Tracked> balances = new HashMap<>();
 	/** Item ids seen per place. */
 	public Map<String, Set<String>> storage = new LinkedHashMap<>();
+	/** Items with their upgrades per place. */
+	public Map<String, List<OwnedItem>> gear = new LinkedHashMap<>();
+	/** When each place was last seen. */
+	public Map<String, Long> placesAt = new HashMap<>();
+	public @Nullable SyncReport sync;
+	/** Spend only this share of purse and bank when no budget was entered; 0 means the player decides alone. */
+	public double budgetShare;
 	public Map<String, Integer> shards = new HashMap<>();
+	/** When the shard counts were last seen. */
+	public long shardsAt;
 	public List<Goal> goals = new ArrayList<>();
 	public Set<String> pinned = new LinkedHashSet<>();
 	public Set<String> bookmarks = new LinkedHashSet<>();
@@ -58,6 +70,20 @@ public final class ProfileData {
 
 	public @Nullable Tracked value(String objective) {
 		return values.get(objective);
+	}
+
+	/** Coins the player is willing to spend, or a negative number when that is not known. */
+	public double spendable() {
+		if (budget >= 0 || budgetShare <= 0) {
+			return budget;
+		}
+		Tracked purse = balances.get("Purse");
+		Tracked bank = balances.get("Bank");
+		Tracked own = balances.get("Personal bank");
+		if (purse == null && bank == null && own == null) {
+			return -1;
+		}
+		return budgetShare * ((purse == null ? 0 : purse.value()) + (bank == null ? 0 : bank.value()) + (own == null ? 0 : own.value()));
 	}
 
 	public boolean owns(String item) {
@@ -112,6 +138,10 @@ public final class ProfileData {
 		c.shards = new HashMap<>(shards);
 		c.goals = new ArrayList<>(goals.stream().map(Goal::copy).toList());
 		c.rates = new HashMap<>(rates);
+		extraTiers.forEach((k, v) -> c.extraTiers.put(k, Set.copyOf(v)));
+		c.gear = new LinkedHashMap<>(gear);
+		c.budgetShare = budgetShare;
+		c.sync = sync;
 		c.budget = budget;
 		c.dungeonClass = dungeonClass;
 		return c;
@@ -126,6 +156,11 @@ public final class ProfileData {
 		balances = balances == null ? d.balances : balances;
 		storage = storage == null ? d.storage : storage;
 		storage.values().removeIf(java.util.Objects::isNull);
+		extraTiers = extraTiers == null ? d.extraTiers : extraTiers;
+		extraTiers.values().removeIf(java.util.Objects::isNull);
+		gear = gear == null ? d.gear : gear;
+		placesAt = placesAt == null ? d.placesAt : placesAt;
+		gear.values().removeIf(java.util.Objects::isNull);
 		shards = shards == null ? d.shards : shards;
 		goals = goals == null ? d.goals : goals;
 		goals.removeIf(g -> g == null || g.id == null || g.kind == null);
@@ -140,6 +175,8 @@ public final class ProfileData {
 		mode = mode == null ? GameMode.CLASSIC : mode;
 		name = name == null ? "" : name;
 		key = key == null ? "" : key;
+		budgetShare = Double.isFinite(budgetShare) ? Math.clamp(budgetShare, 0, 1) : 0;
+		sync = sync == null ? null : sync.repaired();
 		return this;
 	}
 }

@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / ".cache"
 OUT = ROOT / "src/main/resources/assets/progressionmaster/data"
 SHARDS = ROOT / "tools" / "vendor" / "skyshards"
-SCHEMA = 1
+SCHEMA = 2
 WIKI = "https://hypixelskyblock.minecraft.wiki/w/"
 clean = wikitext.clean
 ROMAN = {}
@@ -384,7 +384,7 @@ for g, v in collections_api.items():
 # Minions
 t = task("minions", "Craft Minions", "Core", cap("Craft Minions"), menu=["Crafted Minions"])
 mxp = xps(pick("Craft Minions"))
-minion_ids = {}
+minion_ids, GENERATORS = {}, {}
 for g, tiers in sorted(gen_types.items()):
     base = tiers[min(tiers)]
     name = re.sub(r" (?:Minion )?[IVX]+$", "", nm(base)) if not nm(base).endswith("Minion") else nm(base)
@@ -396,6 +396,7 @@ for g, tiers in sorted(gen_types.items()):
             how=["Tier XII is bought from Terry after crafting the previous tiers."] if 12 in tiers and f"{g}" and not neu.get(tiers[12], {}).get("recipe") else None)
     if o.get("how"): o["how"] = None; o.pop("how")
     o["_base"] = base
+    GENERATORS[g] = o["id"]
     minion_ids[name.lower()] = o["id"]
 
 slot_rows = [(int(num(clean(r[0]))), int(num(clean(r[1])))) for r in next(wikitext.tables(page("Minions")))[1:]]
@@ -590,6 +591,7 @@ BAREA = {"farming_1": "area.the_barn", "combat_1": "area.spiders_den", "combat_3
          "crystal_hollows": "area.crystal_hollows", "foraging_1": "area.the_park", "foraging_2": "area.moonglade_marsh", "foraging_3": "area.torrhus_canyon", "lotus_atoll": "area.lotus_atoll", "backwater_bayou": "area.backwater_bayou", "safari": "area.critter_safari", "garden": "area.garden"}
 BEV = {"spooky_festival": "spooky_festival", "jerry": "season_of_jerry", "mythological_creatures": "mythological_ritual", "fishing_festival": "fishing_festival"}
 btiers = 0
+BMOBS = {}
 
 
 def bestiary(key, node, parent=None):
@@ -607,6 +609,7 @@ def bestiary(key, node, parent=None):
         btiers += len(steps)
         base = f"bestiary.{slug(parent + '_' + key if parent else key)}.{slug(name)}"
         while any(o["id"] == base for o in objectives[-400:]): base += "_2"
+        BMOBS[base] = m["mobs"]
         ev = BEV.get(key)
         rq = BAREA.get(key) or BAREA.get(parent)
         add(base, name, "bestiary", (B[parent]["name"] + ": " if parent else "") + node["name"], "counter", [T(n, 1) for n in steps], t, icon="minecraft:zombie_head", unit="kills", src="neu",
@@ -853,14 +856,35 @@ for sec in re.split(r"\n\|-\|", "\n" + rtext.split("<tabber>", 1)[1].split("== E
     for tb in wikitext.tables(sec):
         for r in tb[1:]:
             rn.append((where, [clean(c) for c in r]))
-each = 3
-if each * len(rn) != tasks["rift_guide"]["cap"]: warn(f"Rift Guide: {len(rn)} objectives at the published 3 XP do not reach the published cap of {tasks['rift_guide']['cap']}; XP per objective marked unverified.")
-rseen = collections.Counter()
+guide_ids = {k: [y for x in z for y in (x.get("tasks") or [x]) if y.get("id")] for k, z in load("neu/constants/rift_guide.json").items()}
+api_of = {}
+for z in guide_ids.values():
+    for g_ in z: api_of.setdefault(slug(re.sub("^(Enigma|Soul): ", "", g_["name"])), []).append(g_["id"])
+listed = json.loads((ROOT / "tools/curated/rift_objectives.json").read_text(encoding="utf8"))["ids"]
+rseen, used_ids = collections.Counter(), set()
 for where, c in rn:
+    if c[1] == "Eleanor": continue  # one wiki row for the five Eleanor tasks the game counts
     b = "rift.guide." + slug(where) + "." + slug(c[1])
     rseen[b] += 1
-    add(b + (f"_{rseen[b]}" if rseen[b] > 1 else ""), c[1], "rift", where, "quest", [T(1, intish(each))], t, icon="minecraft:mycelium", wiki="Rift Guide", scope="player", desc=c[2], how=[c[3]] if len(c) > 3 else None,
-        req=[R("area.rift_dimension")], exclude=["stranded"], status="unverified", note="The wiki lists 3 XP per objective, which does not add up to its own cap. The in-game task menu shows the exact total.")
+    o = add(b + (f"_{rseen[b]}" if rseen[b] > 1 else ""), c[1], "rift", where, "quest", [T(1, 3)], t, icon="minecraft:mycelium", wiki="Rift Guide", scope="player", desc=c[2], how=[c[3]] if len(c) > 3 else None,
+        req=[R("area.rift_dimension")], exclude=["stranded"])
+    ids_ = [x for x in api_of.get(slug(c[1]), []) if x not in used_ids]
+    if not ids_:  # spelling differs between the wiki and the game data; the zone and most words must still agree
+        words = set(slug(c[1]).split("_")) - {"the", "eye", "s"}
+        near = [g_["id"] for k_, z_ in guide_ids.items() if slug(k_)[:6] == slug(where)[:6] for g_ in z_ if g_["id"] not in used_ids and words and any(w_[:5] in slug(g_["name"]).replace("8th", "eighth").replace("7th", "seventh").replace("gillman", "gill_man") for w_ in words if len(w_) > 3)]
+        ids_ = near if len(near) == 1 else []
+    if ids_: o["api"] = ids_[0]; used_ids.add(ids_[0])
+ZONES = {g_["id"]: k.replace("_", " ").title() for k, z in guide_ids.items() for g_ in z}
+NAMES = {g_["id"]: g_ for z in guide_ids.values() for g_ in z}
+for x in dict.fromkeys(listed + list(NAMES)):
+    if x in used_ids: continue
+    g_ = NAMES.get(x)
+    nice = x.replace("rift_", "").replace("_", " ").title()
+    o = add("rift.objective." + x[5:], g_["name"] if g_ else "Rift objective: " + nice, "rift", ZONES.get(x, "Other Rift objectives"), "quest", [T(1, 3)], t, icon="minecraft:mycelium", wiki="Enigma Soul" if "enigma" in x or "soul" in x else "Rift Guide", src="neu", scope="player",
+            desc=g_["description"] if g_ else "Counted by the game as a Rift Guide objective. Its name comes from the game's internal id.", req=[R("area.rift_dimension")], exclude=["stranded"])
+    o["api"] = x
+if len([o for o in objectives if o.get("task") == "rift_guide"]) * 3 != tasks["rift_guide"]["cap"]:
+    warn(f"Rift Guide: {len([o for o in objectives if o.get('task') == 'rift_guide'])} objectives at 3 XP against a cap of {tasks['rift_guide']['cap']}")
 t = task("chapters", "Chapters", "Story", cap("Chapters"))
 CH = {"Golemforge": ("mining", "area.golemforge"), "Deep Caverns": ("mining", "area.deep_caverns"), "Fishing Outpost": ("fishing", None), "Backwater Bayou": ("fishing", "area.backwater_bayou"), "Lotus Atoll": ("fishing", "area.lotus_atoll"),
       "Moonglade Marsh": ("foraging", "area.moonglade_marsh"), "Torrhus Canyon": ("foraging", "area.torrhus_canyon")}
@@ -1226,6 +1250,11 @@ for o in objectives:
     if o.get("task"):
         sums[o["task"]] += sum(t_.get("xp", 0) for t_ in o.get("tiers", [])) + (o["linear"][1] * o["linear"][2] if o.get("linear") else 0)
 audit = [{"task": t_["id"], "name": t_["name"], "group": t_["group"], "cap": t_["cap"], "implemented": sums[t_["id"]], "objectives": sum(1 for o in objectives if o.get("task") == t_["id"])} for t_ in tasks.values()]
+attr = {a["shardId"]: a for a in C["attribute_shards"]["attributes"]}
+attribute_ids = {"attribute." + s_["id"].lower(): s_["attributeId"] for s_ in shards}
+import api_map  # noqa: E402
+APIMAP = api_map.build(objectives, G, BMOBS, GENERATORS, [k for k in SK], attribute_ids)
+for o in objectives: o.pop("api", None)
 manifest_neu = subprocess.run(["git", "-C", str(CACHE / "neu"), "log", "-1", "--format=%H %cI"], capture_output=True, text=True).stdout.split()
 today = dt.date.today().isoformat()
 sources = [
@@ -1293,6 +1322,7 @@ write("recurring.json", daily)
 for name in ("events", "advice"):
     write(name + ".json", json.loads((ROOT / "tools" / "curated" / f"{name}.json").read_text(encoding="utf8")))
 b = (SHARDS / "recipes.txt").read_bytes(); (OUT / "shard_recipes.txt").write_bytes(b); files["shard_recipes.txt"] = hashlib.sha256(b).hexdigest()
+write("api_map.json", {k: ([{a: b for a, b in r.items() if a != "evidence"} for r in v] if k == "rules" else [x[:2] for x in v] if k != "readers" else v) for k, v in APIMAP.items() if k != "readers"})
 write("shards.json", [{k: s[k] for k in ("id", "name", "internalId", "rarity", "category", "families", "fuseAmount")} for s in shards])
 levels = {"features": [], "note": "100 SkyBlock XP is one level"}
 lt = page("SkyBlock Levels")
@@ -1306,6 +1336,9 @@ rev = hashlib.sha256("".join(files[k] for k in sorted(files)).encode()).hexdiges
 summary = {"game": GAME, "objectives": len(objectives), "tiers": sum(len(o.get("tiers", [])) or o["linear"][1] for o in objectives), "xpCap": sum(t_["cap"] for t_ in tasks.values()), "xpImplemented": sum(min(sums[t_["id"]], t_["cap"]) for t_ in tasks.values()),
            "guideResolved": resolved, "guideUnresolved": dict(unresolved), "unmappedItemRequirements": dict(unmapped), "gearWithoutKnownSource": sorted(hidden), "categories": {c: len(v) for c, v in sorted(cats.items())}, "tasks": audit, "warnings": warnings}
 (ROOT / "docs" / "coverage.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf8")
+(ROOT / "docs" / "api_mapping.json").write_text(json.dumps({"readers": APIMAP["readers"], "coverage": api_map.coverage(objectives, APIMAP), "rules": [{"target": r.get("obj") or "task:" + r["task"], "path": r["path"], "op": r["op"], "status": r["status"], "evidence": r["evidence"]} for r in APIMAP["rules"]]}, indent=0, ensure_ascii=False), encoding="utf8")
+(ROOT / "backend").mkdir(exist_ok=True)
+(ROOT / "backend" / "fields.json").write_text(json.dumps(api_map.backend_fields(APIMAP), indent=2) + "\n", encoding="utf8")
 print({k: v for k, v in summary.items() if k not in ("tasks", "warnings", "gearWithoutKnownSource")}, "gear without known source:", len(hidden))
 print("Tasks whose objectives do not add up to the published cap:")
 for a in audit:

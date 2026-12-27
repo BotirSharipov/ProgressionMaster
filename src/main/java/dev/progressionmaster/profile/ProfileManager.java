@@ -232,6 +232,11 @@ public final class ProfileManager {
 
 	/** Finds or creates the profile an import belongs to and makes it active. */
 	public ProfileData forImport(String id, String name) {
+		return forImport(id, name, -1);
+	}
+
+	/** @param xp total SkyBlock XP of the import, or -1; tells a re-used name from the same profile */
+	public ProfileData forImport(String id, String name, int xp) {
 		String clean = normalize(id);
 		if (clean == null) {
 			throw new IllegalArgumentException("Not a profile id");
@@ -240,10 +245,11 @@ public final class ProfileManager {
 		if (known == null) {
 			List<ProfileData> unbound = named(name).stream().filter(d -> d.profileId == null).toList();
 			// Exactly one local profile of that name without an id: this is the ordinary upgrade path.
-			if (unbound.size() == 1 && named(name).size() == 1) {
+			boolean same = xp < 0 || unbound.isEmpty() || unbound.getFirst().skyblockXp <= 500 || xp >= unbound.getFirst().skyblockXp * ADOPTION_LIMIT;
+			if (same && unbound.size() == 1 && named(name).size() == 1) {
 				known = unbound.getFirst();
 				known.profileId = clean;
-				known.adopted = known.skyblockXp > 0;
+				known.adopted = xp < 0 && known.skyblockXp > 0;
 			} else {
 				known = create(loaded.containsKey(key(name)) ? key(name) + "-" + clean.substring(0, 8) : key(name), name);
 				known.profileId = clean;

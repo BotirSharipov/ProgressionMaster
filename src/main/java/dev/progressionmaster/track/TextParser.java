@@ -83,7 +83,7 @@ public final class TextParser {
 		if (m.matches()) {
 			Objective o = names.find(m.group(1), "fishing.trophy.");
 			if (o != null) {
-				out.donated.add(o.id() + "#" + (RARITIES.indexOf(m.group(2)) + 1));
+				out.tiers.put(o.id(), java.util.Set.of(-(RARITIES.indexOf(m.group(2)) + 1)));
 			}
 			return;
 		}

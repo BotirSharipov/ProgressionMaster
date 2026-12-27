@@ -23,9 +23,29 @@ public final class HttpFetcher {
 		}
 	}
 
+	private static final int MAX_EXCHANGE = 8 * 1024 * 1024;
 	private static final int MAX_BYTES = 32 * 1024 * 1024;
 	private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
 			.followRedirects(HttpClient.Redirect.NORMAL).build();
+	/** Never follows redirects, so an account id only reaches the address the player entered. */
+	private final HttpClient direct = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NEVER).build();
+
+	/** GET that also returns the JSON error answers of ProgressionMaster's own backend. */
+	public String exchange(URI uri) throws IOException, InterruptedException {
+		HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(45)).header("User-Agent", "ProgressionMaster-Mod").header("Accept", "application/json").GET().build();
+		HttpResponse<InputStream> response = direct.send(request, HttpResponse.BodyHandlers.ofInputStream());
+		try (InputStream in = response.body()) {
+			byte[] all = in.readNBytes(MAX_EXCHANGE + 1);
+			if (all.length > MAX_EXCHANGE) {
+				throw new IOException("Response from " + uri.getHost() + " is too large");
+			}
+			boolean json = response.headers().firstValue("Content-Type").orElse("").startsWith("application/json");
+			if (response.statusCode() != 200 && !json) {
+				throw new IOException("HTTP " + response.statusCode() + " from " + uri.getHost());
+			}
+			return new String(all, StandardCharsets.UTF_8);
+		}
+	}
 
 	public String get(URI uri) throws IOException, InterruptedException {
 		HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30))

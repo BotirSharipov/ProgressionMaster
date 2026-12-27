@@ -14,9 +14,19 @@ import org.jspecify.annotations.Nullable;
  * @param reached  number of finished tiers, meaningful only when {@code tracked} is set
  * @param blockers requirements that are known to be missing
  * @param unsure   requirements the mod cannot confirm
+ * @param extra    finished tiers after a gap, for objectives whose tiers come in any order
  */
 public record Status(Objective objective, State state, @Nullable Tracked tracked, int reached, List<Requirement> blockers,
-		List<Requirement> unsure) {
+		List<Requirement> unsure, java.util.Set<Integer> extra) {
+	public Status(Objective objective, State state, @Nullable Tracked tracked, int reached, List<Requirement> blockers, List<Requirement> unsure) {
+		this(objective, state, tracked, reached, blockers, unsure, java.util.Set.of());
+	}
+
+	/** Finished tiers, including ones done out of order. */
+	public int finished() {
+		return reached + extra.size();
+	}
+
 	public boolean known() {
 		return tracked != null;
 	}
@@ -32,7 +42,7 @@ public record Status(Objective objective, State state, @Nullable Tracked tracked
 	/** Progress over the whole objective, by tiers, with partial credit for the current one. */
 	public double fraction() {
 		int n = objective.tiers().size();
-		return reached >= n ? 1 : (reached + tierFraction()) / n;
+		return reached >= n ? 1 : (finished() + tierFraction()) / n;
 	}
 
 	/** Progress from the last finished tier to the next. */
@@ -49,6 +59,9 @@ public record Status(Objective objective, State state, @Nullable Tracked tracked
 		int sum = 0;
 		for (int i = 0; i < reached; i++) {
 			sum += objective.tiers().get(i).xp();
+		}
+		for (int i : extra) {
+			sum += objective.tiers().get(i - 1).xp();
 		}
 		return sum;
 	}

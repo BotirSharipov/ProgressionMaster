@@ -26,6 +26,13 @@ import dev.progressionmaster.profile.Snapshot;
 import dev.progressionmaster.search.SearchIndex;
 import dev.progressionmaster.storage.JsonStore;
 import dev.progressionmaster.storage.SaveQueue;
+import dev.progressionmaster.sync.ProfileImport;
+import dev.progressionmaster.sync.ProfilePayload;
+import dev.progressionmaster.sync.ProfileSyncService;
+import dev.progressionmaster.sync.ProgressionDataMapper;
+import dev.progressionmaster.sync.SyncException;
+import dev.progressionmaster.sync.SyncReport;
+import dev.progressionmaster.track.MenuCapture;
 import dev.progressionmaster.track.MenuParser;
 import dev.progressionmaster.track.MenuSnapshot;
 import dev.progressionmaster.track.Reading;
@@ -61,11 +68,13 @@ public final class App implements AutoCloseable {
 	public final PriceService prices;
 	public final ElectionService election;
 	public final SearchIndex search;
+	public final ProfileSyncService sync;
+	private final Path diagnostics;
 	private final Tracker tracker;
 	private final MenuParser menus;
 	private final TextParser texts;
 	private final SaveQueue saves = new SaveQueue();
-	private final JsonStore<ModConfig> configStore = new JsonStore<>(ModConfig.class, ModConfig.SCHEMA, List.of());
+	private final JsonStore<ModConfig> configStore = new JsonStore<>(ModConfig.class, ModConfig.SCHEMA, ModConfig.MIGRATIONS);
 	private final Path configFile;
 	private final ModConfig config;
 	private final Executor client;
@@ -91,6 +100,8 @@ public final class App implements AutoCloseable {
 	private int tabSeen;
 	private String lastMenu = "";
 	private long lastSync;
+	private String lastRecognised = "none";
+	private long captureUntil;
 
 	public App(Path configDir, Executor client, BiConsumer<String, String> notifier) throws DatasetException {
 		this.client = client;
@@ -107,6 +118,8 @@ public final class App implements AutoCloseable {
 		texts = new TextParser(data);
 		search = new SearchIndex(data);
 		HttpFetcher http = new HttpFetcher();
+		sync = new ProfileSyncService(data, http::exchange, client);
+		diagnostics = dir.resolve("diagnostics");
 		Set<String> wanted = new HashSet<>(data.items().keySet());
 		for (String e : List.of("WITHER", "SPIDER", "UNDEAD", "DRAGON", "GOLD", "DIAMOND", "ICE", "CRIMSON", "FOREST", "FOSSIL", "SAFARI")) {
 			wanted.add("ESSENCE_" + e);
@@ -300,7 +313,16 @@ public final class App implements AutoCloseable {
 	}
 
 	public void onMenu(MenuSnapshot m) {
+		onMenu(m, Set.of());
+	}
+
+	/** @param names players whose names must not end up in a saved menu */
+	public void onMenu(MenuSnapshot m, Set<String> names) {
 		Reading r = menus.parse(m);
+		if (captureArmed()) {
+			capture(m, r, names);
+		}
+		lastRecognised = dev.progressionmaster.util.Text.clean(m.title()) + ": " + (r.isEmpty() ? "nothing recognised" : r.size() + " values");
 		if (!r.isEmpty() && profiles.tracking()) {
 			lastMenu = dev.progressionmaster.util.Text.clean(m.title());
 			lastSync = System.currentTimeMillis();
@@ -362,6 +384,57 @@ public final class App implements AutoCloseable {
 		}
 		profiles.forgetDetected();
 		menus.reset();
+	}
+
+	// ---- profile import and diagnostics
+
+	/** Starts an import because the player asked for one. @return null when it started, otherwise why not */
+	public @Nullable SyncException syncNow() {
+		ProfileData p = profile();
+		return sync.start(config.syncUrl, profiles.account(), profiles.hasProfile() ? p.name : null, profiles::context, this::imported, System.currentTimeMillis());
+	}
+
+	private void imported(ProfilePayload payload, ProgressionDataMapper.Result result) {
+		long before = profiles.context().generation();
+		SyncReport r = ProfileImport.apply(profiles, tracker, payload, result, System.currentTimeMillis());
+		if (profiles.context().generation() != before) {
+			contextChanged();
+		}
+		edited();
+		notice("Profile synchronised", payload.profile().name() + ": " + r.objectives + " objectives read, " + r.updated + " updated");
+	}
+
+	public void resolve(SyncReport.Conflict c, boolean useImport) {
+		SyncReport r = profile().sync;
+		if (r != null && r.conflicts.remove(c)) {
+			if (useImport) {
+				tracker.accept(profile(), c);
+			}
+			edited();
+		}
+	}
+
+	/** The next menu within a minute is saved for a bug report. False when diagnostics are turned off. */
+	public boolean armCapture() {
+		captureUntil = config.debug ? System.currentTimeMillis() + 60_000 : 0;
+		return config.debug;
+	}
+
+	public boolean captureArmed() {
+		return System.currentTimeMillis() < captureUntil;
+	}
+
+	public Path diagnosticsFolder() {
+		return diagnostics;
+	}
+
+	private void capture(MenuSnapshot m, Reading r, Set<String> names) {
+		captureUntil = 0;
+		ProfileData p = profile();
+		MenuCapture c = MenuCapture.of(m, r, names, p.mode.id(), p.skyblockXp, data.manifest().version(), data.manifest().game());
+		Path file = diagnostics.resolve("menu-" + System.currentTimeMillis() + ".json");
+		saves.save(file, c.json());
+		notifier.accept("Menu saved for a bug report", file.getFileName() + " in config/progressionmaster/diagnostics");
 	}
 
 	// ---- edits from the interface
@@ -493,6 +566,9 @@ public final class App implements AutoCloseable {
 				"Objectives " + data.objectives().size() + ", items " + data.items().size() + ", events " + data.events().size(),
 				"On SkyBlock " + onSkyBlock + ", profile confirmed " + profiles.tracking() + ", mode " + p.mode.label(),
 				"Known values " + p.values.size() + ", XP tasks from menus " + p.taskXp.size() + ", places with items " + p.storage.size(),
+				"Last menu " + lastRecognised,
+				"Import " + (config.syncUrl.isBlank() ? "off" : sync.phase().name().toLowerCase(java.util.Locale.ROOT)) + (p.sync == null ? ", never done" : ", " + p.sync.objectives + " objectives, " + p.sync.conflicts.size() + " conflicts, unknown fields "
+						+ (p.sync.unmapped.isEmpty() ? "none" : String.join(" ", p.sync.unmapped))),
 				"Results revision " + (v == null ? "none" : v.revision) + ", prices " + prices.status() + ", mayor " + (election.mayor() == null ? "unknown" : "known"),
 				datasets.problem() == null ? "Dataset without problems" : "Dataset update was rejected, see the log");
 	}
@@ -504,6 +580,7 @@ public final class App implements AutoCloseable {
 		}
 		saveConfig();
 		worker.shutdownNow();
+		sync.close();
 		prices.close();
 		election.close();
 		saves.close();

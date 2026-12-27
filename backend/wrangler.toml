@@ -1,0 +1,17 @@
+name = "progressionmaster-sync"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
+# The request log contains no ids, addresses or keys. Keep Cloudflare's own invocation logs off as well.
+[observability]
+enabled = false
+
+[vars]
+CACHE_SECONDS = "600"
+
+# Secret, never in this file:  npx wrangler secret put HYPIXEL_API_KEY
+
+[[unsafe.bindings]]
+name = "LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

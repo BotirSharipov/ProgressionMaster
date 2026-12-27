@@ -1,9 +1,9 @@
 {
- "schema": 1,
+ "schema": 2,
  "game": "0.28.0.15",
- "version": "2026.12.27+64c804f7",
+ "version": "2026.12.27+02f38fbe",
  "generated": "2026-12-27",
- "objectives": 2853,
+ "objectives": 2910,
  "files": {
   "objectives/accessories.json": "a9d8f4965b20a211cddab8375c900143278b39999f234ce43143f45a3c87a5b3",
   "objectives/bestiary.json": "43181bfc6dc30462d848b8f45976a4bcec8a81f52244a2ac796169b68e2a88ba",
@@ -21,7 +21,7 @@
   "objectives/museum.json": "429f32540afea602d15168e493dcafa8e09e3dbb77de997d2bcd13a1b0dd9da6",
   "objectives/pets.json": "a86a3d216a9eb30fc23a95e5cd4e5574d5bab26fd534a90305c55201abf3920f",
   "objectives/quests.json": "e153cde8a773f591f8b8e477c366b382ac2bf8854c11261ad9e4881ee26382a3",
-  "objectives/rift.json": "49c87fe4f91b0a4cb9eb5c158d5851cbe404ccd7b479454276b89f485cdbce57",
+  "objectives/rift.json": "3da7e4cc763449caedaf5417baf8e58df07d9647943d517cdf5baac78d7740ce",
   "objectives/skills.json": "e82be960d08799c1f292730fb1922a64b0ee242e05cb3832c9f1e321cdb8d483",
   "objectives/slayers.json": "8ef04a1e6b4973cd03df4ad6587fad45831d913c73643ff27c96f01a61e54330",
   "tasks.json": "38e6807e016a07d931667284a8329e5bf3d813ffbdbecdc9ecd3b4889471110f",
@@ -32,6 +32,7 @@
   "events.json": "c2bd587b480b45b73a35bb98daf74e3cb584bdffc3bfd671e20fb2f1a988d610",
   "advice.json": "6e1520aa01cff6afb1f023b8bc6b22da4f65ae823e76c7f44683261e18613365",
   "shard_recipes.txt": "0b68312a7d2b2a78a336e3ca9b6659fffd3430333f7f474c21c8213703cca58e",
+  "api_map.json": "f6033fe97fdd45a00174ed1967e3fccbd100ba1e3ac1888dda6e78caacf94675",
   "shards.json": "2a1f2eaa75107b305a09bbc410be89be092e25ab9ba915376b2115ba953e8e9f",
   "levels.json": "71ae2024c896212ce4ba480ba11b55354818ab3a4ac32eea8f9e247acc695b65"
  }

@@ -30,6 +30,7 @@ public final class MenuParser {
 	private static final Pattern TOTAL_COLLECTED = Pattern.compile("^Total [Cc]ollected: ([\\d,]+)");
 	private static final Pattern KILLS = Pattern.compile("^Kills: ([\\d,]+)");
 	private static final Pattern SLAYER_LEVEL = Pattern.compile("(Zombie|Spider|Wolf|Enderman|Blaze|Vampire) Slayer:? LVL (\\d+)");
+	private static final Pattern MINION_TIER = Pattern.compile("^([\u2714\u2716]) Tier ([IVX]+)$");
 	private static final Pattern PET = Pattern.compile("^\\[Lvl ([\\d,]+)] .+");
 	private static final Pattern OWNED_SHARDS = Pattern.compile("^Owned: ([\\d,]+) Shards?");
 	private static final Pattern ATTRIBUTE_LINE = Pattern.compile("^(.+?) \\(\\w+\\)$");
@@ -52,17 +53,34 @@ public final class MenuParser {
 
 	/** Collects ids over the pages of a menu, so an absence can be told from an unopened page. */
 	private static final class PageCollector {
-		final Set<Integer> pages = new HashSet<>();
-		final Map<String, Double> seen = new HashMap<>();
+		private final Map<Integer, Map<String, Double>> pages = new HashMap<>();
+		private int count;
+		/** Contents of the page being read. */
+		Map<String, Double> now = new HashMap<>();
 
-		/** @return whether every page has been read */
-		boolean page(int page, int count) {
-			if (page == 1) {
+		/** Starts reading a page. Opening it again replaces what it held before, in whatever order pages are visited. */
+		void open(int page, int count) {
+			if (count != this.count) {
 				pages.clear();
-				seen.clear();
+				this.count = count;
 			}
-			pages.add(page);
+			now = new HashMap<>();
+			pages.put(page, now);
+		}
+
+		boolean complete() {
 			return pages.size() >= count;
+		}
+
+		Map<String, Double> seen() {
+			Map<String, Double> all = new HashMap<>();
+			pages.values().forEach(p -> p.forEach((k, v) -> all.merge(k, v, Math::max)));
+			return all;
+		}
+
+		void clear() {
+			pages.clear();
+			count = 0;
 		}
 	}
 
@@ -75,10 +93,8 @@ public final class MenuParser {
 	/** Forget half-read menus when the profile changes. */
 	public void reset() {
 		ownMuseum = false;
-		accessories.pages.clear();
-		accessories.seen.clear();
-		pets.pages.clear();
-		pets.seen.clear();
+		accessories.clear();
+		pets.clear();
 	}
 
 	public Reading parse(MenuSnapshot menu) {
@@ -422,20 +438,20 @@ public final class MenuParser {
 			if (o == null) {
 				continue;
 			}
-			int done = 0;
+			Set<Integer> done = new java.util.TreeSet<>();
 			int listed = 0;
 			for (String l : s.lore()) {
-				Matcher m = Pattern.compile("^([\u2714\u2716]) Tier ([IVX]+)$").matcher(l);
+				Matcher m = MINION_TIER.matcher(l);
 				if (m.matches()) {
 					listed++;
-					// Tiers can be crafted out of order through trades, so count only the unbroken run.
-					if (m.group(1).equals("\u2714") && Roman.parse(m.group(2)) == done + 1) {
-						done++;
+					int tier = Roman.parse(m.group(2));
+					if (m.group(1).equals("\u2714") && tier > 0 && tier <= o.tiers().size()) {
+						done.add(tier);
 					}
 				}
 			}
 			if (listed > 0) {
-				out.set(o.id(), Math.min(done, o.max()));
+				out.tiers.put(o.id(), done);
 			}
 		}
 	}
@@ -487,7 +503,8 @@ public final class MenuParser {
 	}
 
 	private void pets(MenuSnapshot menu, int pages, int page, Reading out) {
-		boolean all = pages != Integer.MAX_VALUE && pets.page(page, pages);
+		pets.open(page, pages);
+		boolean all = pages != Integer.MAX_VALUE && pets.complete();
 		boolean any = false;
 		for (MenuSnapshot.Slot s : menu.slots()) {
 			Matcher m = PET.matcher(s.name());
@@ -507,12 +524,13 @@ public final class MenuParser {
 			if (top && level >= (o.name().matches("(?:Golden|Jade|Rose) Dragon Pet") ? 200 : 100)) {
 				score = o.max();
 			}
-			pets.seen.merge(o.id(), score, Math::max);
+			pets.now.merge(o.id(), score, Math::max);
 		}
-		pets.seen.forEach(out::set);
-		if (all && any) {
+		Map<String, Double> seen = pets.seen();
+		seen.forEach(all ? out::set : out::atLeast);
+		if (all && !seen.isEmpty()) {
 			for (Objective o : data.in(dev.progressionmaster.data.Category.PETS)) {
-				if (o.type() == Objective.Type.PET && !pets.seen.containsKey(o.id())) {
+				if (o.type() == Objective.Type.PET && !seen.containsKey(o.id())) {
 					out.set(o.id(), 0);
 				}
 			}
@@ -520,23 +538,23 @@ public final class MenuParser {
 	}
 
 	private void accessories(MenuSnapshot menu, int page, int pages, Reading out) {
-		boolean all = accessories.page(page, pages);
-		boolean any = false;
+		accessories.open(page, pages);
+		boolean all = accessories.complete();
 		for (MenuSnapshot.Slot s : menu.slots()) {
 			if (s.id() == null) {
 				continue;
 			}
 			for (Objective o : data.ofItem(s.id())) {
 				if (o.id().startsWith("accessory.")) {
-					any = true;
-					accessories.seen.merge(o.id(), o.items().indexOf(s.id()) + 1.0, Math::max);
+					accessories.now.merge(o.id(), o.items().indexOf(s.id()) + 1.0, Math::max);
 				}
 			}
 		}
-		accessories.seen.forEach(out::set);
-		if (all && any) {
+		Map<String, Double> seen = accessories.seen();
+		seen.forEach(all ? out::set : out::atLeast);
+		if (all && !seen.isEmpty()) {
 			for (Objective o : data.in(dev.progressionmaster.data.Category.ACCESSORIES)) {
-				if (o.id().startsWith("accessory.") && !accessories.seen.containsKey(o.id())) {
+				if (o.id().startsWith("accessory.") && !seen.containsKey(o.id())) {
 					out.set(o.id(), 0);
 				}
 			}
@@ -718,11 +736,13 @@ public final class MenuParser {
 				}
 			}
 			if (lines == 4) {
-				int run = 0;
-				while (run < 4 && have[run]) {
-					run++;
+				Set<Integer> tiers = new java.util.TreeSet<>();
+				for (int i = 0; i < 4; i++) {
+					if (have[i]) {
+						tiers.add(i + 1);
+					}
 				}
-				out.set(o.id(), run);
+				out.tiers.put(o.id(), tiers);
 			}
 		}
 	}

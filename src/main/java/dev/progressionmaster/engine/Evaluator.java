@@ -88,7 +88,13 @@ public final class Evaluator {
 		} else {
 			state = started ? State.IN_PROGRESS : State.AVAILABLE;
 		}
-		return new Status(o, state, t, reached, List.copyOf(blockers), List.copyOf(unsure));
+		java.util.Set<Integer> more = new java.util.TreeSet<>();
+		for (int i : profile.extraTiers.getOrDefault(o.id(), java.util.Set.of())) {
+			if (i > reached && i <= o.tiers().size()) {
+				more.add(i);
+			}
+		}
+		return new Status(o, state, t, reached, List.copyOf(blockers), List.copyOf(unsure), more);
 	}
 
 	private boolean eventActive(String id) {
@@ -117,7 +123,7 @@ public final class Evaluator {
 				if (c != o && c.id().startsWith(o.sumOf()) && c.sumOf() == null) {
 					Status s = status(c);
 					any |= s.known();
-					sum += s.reached();
+					sum += s.finished();
 					at = s.tracked() == null ? at : Math.max(at, s.tracked().at());
 				}
 			}

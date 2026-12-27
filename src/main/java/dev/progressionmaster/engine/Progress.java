@@ -75,7 +75,7 @@ public final class Progress {
 			n++;
 			tiers += o.tiers().size();
 			xp += o.totalXp();
-			tiersDone += s.reached();
+			tiersDone += s.finished();
 			earned += s.xpEarned();
 			if (s.state() == State.COMPLETED) {
 				done++;

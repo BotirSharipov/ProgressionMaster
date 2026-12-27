@@ -23,6 +23,7 @@ public final class Dataset {
 	private final List<SourceInfo> sources;
 	private final ShardData shards;
 	private final List<LevelReward> levelRewards;
+	private final ApiMap api;
 	private final Map<Category, List<Objective>> byCategory = new EnumMap<>(Category.class);
 	private final Map<String, List<Objective>> byTask = new HashMap<>();
 	private final Map<String, List<Objective>> byItem = new HashMap<>();
@@ -32,7 +33,8 @@ public final class Dataset {
 
 	Dataset(Manifest manifest, List<Objective> objectives, List<XpTask> tasks, List<GuideStage> guide, Map<String, ItemInfo> items,
 			List<EventDef> events, long epoch, List<Recurring> recurring, Advice advice, List<SourceInfo> sources, ShardData shards,
-			List<LevelReward> levelRewards) {
+			List<LevelReward> levelRewards, ApiMap api) {
+		this.api = api;
 		this.manifest = manifest;
 		Map<String, Objective> byId = new LinkedHashMap<>();
 		for (Category c : Category.values()) {
@@ -145,6 +147,10 @@ public final class Dataset {
 
 	public ShardData shards() {
 		return shards;
+	}
+
+	public ApiMap api() {
+		return api;
 	}
 
 	public List<LevelReward> levelRewards() {

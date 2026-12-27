@@ -1,9 +1,9 @@
 {
  "game": "0.28.0.15",
- "objectives": 2853,
- "tiers": 18079,
+ "objectives": 2910,
+ "tiers": 18136,
  "xpCap": 62577,
- "xpImplemented": 58995,
+ "xpImplemented": 59166,
  "guideResolved": 1492,
  "guideUnresolved": {
   "Slayer Level Up": 2,
@@ -144,7 +144,7 @@
   "museum": 987,
   "pets": 93,
   "quests": 277,
-  "rift": 73,
+  "rift": 130,
   "skills": 12,
   "slayers": 12
  },
@@ -898,8 +898,8 @@
    "name": "Rift Guide",
    "group": "Story",
    "cap": 360,
-   "implemented": 189,
-   "objectives": 63
+   "implemented": 360,
+   "objectives": 120
   },
   {
    "task": "chapters",
@@ -1126,7 +1126,6 @@
   "Enderman Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
   "Blaze Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
   "Vampire Slayer 5: wiki pages disagree (70 vs 75 XP); used 75",
-  "Rift Guide: 63 objectives at the published 3 XP do not reach the published cap of 360; XP per objective marked unverified.",
   "icon missing: attribute.l49 -> SHARD_RAINBUG"
  ]
 }

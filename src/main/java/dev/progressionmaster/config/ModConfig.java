@@ -3,11 +3,19 @@ package dev.progressionmaster.config;
 import dev.progressionmaster.engine.Focus;
 import dev.progressionmaster.engine.Weights;
 import dev.progressionmaster.price.PriceService;
+import com.google.gson.JsonObject;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /** User settings. Every field has a safe default, and {@link #repaired} fixes hand-edited files. */
 public final class ModConfig {
-	public static final int SCHEMA = 1;
+	public static final int SCHEMA = 2;
+
+	/** Schema 2 adds profile import and the first-start guide, which players of earlier versions do not need. */
+	public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(o -> {
+		o.addProperty("setupDone", true);
+		return o;
+	});
 
 	public static final class Hud {
 		public boolean enabled = true;
@@ -26,6 +34,11 @@ public final class ModConfig {
 
 	public int schemaVersion = SCHEMA;
 	public int uiScale;
+	public boolean setupDone;
+	/** Address of a ProgressionMaster backend; empty turns profile import off. */
+	public String syncUrl = "";
+	/** Allows saving menus for bug reports. */
+	public boolean debug;
 	public boolean reducedMotion;
 	public boolean notifications = true;
 	public boolean sounds;
@@ -50,6 +63,7 @@ public final class ModConfig {
 		if (auctions == null) auctions = PriceService.AuctionSource.COMMUNITY;
 		if (focus == null) focus = Focus.BALANCED;
 		if (hud == null) hud = new Hud();
+		syncUrl = syncUrl == null ? "" : syncUrl.strip();
 		weightXp = clamp(weightXp, 0, 2, 1);
 		weightCost = clamp(weightCost, 0, 2, 1);
 		weightClose = clamp(weightClose, 0, 2, 1);

@@ -239,6 +239,16 @@ public final class Objective {
 		return tiers.getLast().at();
 	}
 
+	/** Tiers are separate achievements that can be finished in any order, such as trophy rarities and crafted minions. */
+	public boolean independentTiers() {
+		return id.startsWith("minion.") || id.startsWith("fishing.trophy.") || id.startsWith("fishing.frog.");
+	}
+
+	/** The amount can legitimately go down: items can be sold and perks reset. */
+	public boolean resettable() {
+		return type == Type.ITEM && !id.startsWith("minion.") || type == Type.PET || type == Type.PERK;
+	}
+
 	/** Number of tiers reached at a value. */
 	public int tiersAt(double value) {
 		int lo = 0;

@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Reads a dataset. Every file must match the checksum in the manifest, and data is only ever parsed, never executed. */
 public final class DatasetLoader {
-	public static final int SCHEMA = 1;
+	public static final int SCHEMA = 2;
 	private static final String ROOT = "/assets/progressionmaster/data/";
 	private static final int MAX_FILE = 32 * 1024 * 1024;
 
@@ -140,7 +140,8 @@ public final class DatasetLoader {
 		return new Dataset(m, objectives, read(files, "tasks.json", new TypeToken<List<XpTask>>() { }),
 				read(files, "guide.json", new TypeToken<List<GuideStage>>() { }), items, events, ev.get("epoch").getAsLong(),
 				read(files, "recurring.json", new TypeToken<List<Recurring>>() { }), read(files, "advice.json", new TypeToken<Advice>() { }),
-				read(files, "sources.json", new TypeToken<List<SourceInfo>>() { }), shards(files), rewards);
+				read(files, "sources.json", new TypeToken<List<SourceInfo>>() { }), shards(files), rewards,
+				read(files, "api_map.json", new TypeToken<ApiMap>() { }));
 	}
 
 	private static ShardData shards(Map<String, String> files) throws DatasetException {

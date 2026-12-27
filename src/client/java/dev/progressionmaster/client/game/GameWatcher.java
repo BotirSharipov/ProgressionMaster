@@ -183,7 +183,12 @@ public final class GameWatcher {
 				}
 				app.onItems(title, ids);
 			}
-			app.onMenu(ItemReader.snapshot(screen.getTitle(), screen.getMenu(), own));
+			Set<String> names = new HashSet<>();
+			if (app.captureArmed()) {
+				client.player.connection.getOnlinePlayers().forEach(i -> names.add(i.getProfile().name()));
+				names.add(client.getUser().getName());
+			}
+			app.onMenu(ItemReader.snapshot(screen.getTitle(), screen.getMenu(), own), names);
 		}
 	}
 }
