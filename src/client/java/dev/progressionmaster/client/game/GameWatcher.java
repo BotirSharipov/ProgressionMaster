@@ -140,6 +140,8 @@ public final class GameWatcher {
 		private int lastHash;
 		private int stable;
 		private boolean done;
+		/** A menu belongs to the profile that was active when it opened. */
+		private final long generation = app.profiles.context().generation();
 
 		Reader(AbstractContainerScreen<?> screen) {
 			this.screen = screen;
@@ -148,7 +150,7 @@ public final class GameWatcher {
 		@Override
 		public void afterTick(Screen ignored) {
 			Minecraft client = Minecraft.getInstance();
-			if (!onSkyBlock || client.player == null || ticks % 2 != 0) {
+			if (!onSkyBlock || client.player == null || ticks % 2 != 0 || ticks - profileAt < SWITCH_DELAY || generation != app.profiles.context().generation()) {
 				return;
 			}
 			Inventory own = client.player.getInventory();

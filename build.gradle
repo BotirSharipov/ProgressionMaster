@@ -43,6 +43,8 @@ dependencies {
 
 	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
 	testImplementation 'org.junit.jupiter:junit-jupiter'
+	// App and View have no Minecraft types, so their profile handling can be tested without the game.
+	testImplementation sourceSets.client.output
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

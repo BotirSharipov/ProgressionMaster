@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit;
 /** Writes files in order on one background thread; repeated saves of a file collapse into the latest one. */
 public final class SaveQueue implements AutoCloseable {
 	private final Map<Path, String> pending = new ConcurrentHashMap<>();
+	private final Map<Path, String> failed = new ConcurrentHashMap<>();
 	private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "ProgressionMaster-IO");
 		t.setDaemon(true);
@@ -19,6 +20,7 @@ public final class SaveQueue implements AutoCloseable {
 	});
 
 	public void save(Path file, String json) {
+		failed.remove(file);
 		if (pending.put(file, json) == null) {
 			executor.execute(() -> flush(file));
 		}
@@ -31,13 +33,25 @@ public final class SaveQueue implements AutoCloseable {
 		}
 		try {
 			JsonStore.write(file, json);
+			failed.remove(file);
 		} catch (IOException e) {
 			ProgressionMaster.LOGGER.error("Could not save {}", file, e);
+			// Keep the text unless something newer is already waiting; the next save or the shutdown tries again.
+			failed.putIfAbsent(file, json);
 		}
 	}
 
 	@Override
 	public void close() {
+		failed.forEach((file, json) -> executor.execute(() -> {
+			if (failed.remove(file, json) && !pending.containsKey(file)) {
+				try {
+					JsonStore.write(file, json);
+				} catch (IOException e) {
+					ProgressionMaster.LOGGER.error("Gave up saving {}", file, e);
+				}
+			}
+		}));
 		executor.shutdown();
 		try {
 			if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {

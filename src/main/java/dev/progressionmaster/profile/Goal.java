@@ -28,4 +28,21 @@ public final class Goal {
 	public boolean longTerm;
 	public long created;
 	public long completed;
+
+	/** Independent copy for background work. */
+	public Goal copy() {
+		Goal g = new Goal();
+		g.id = id;
+		g.name = name;
+		g.kind = kind;
+		g.objective = objective;
+		g.target = target;
+		g.category = category;
+		g.section = section;
+		g.objectives = new ArrayList<>(objectives);
+		g.longTerm = longTerm;
+		g.created = created;
+		g.completed = completed;
+		return g;
+	}
 }

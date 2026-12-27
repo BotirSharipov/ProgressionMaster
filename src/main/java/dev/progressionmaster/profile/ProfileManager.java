@@ -16,12 +16,18 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One file per Minecraft account and SkyBlock profile. The game identifies a profile by its fruit name, which is unique
- * per account. Automatic tracking only runs while that name is confirmed, so progress can never end up in the wrong
- * profile.
+ * One file per Minecraft account and SkyBlock profile.
+ *
+ * <p>The game announces a profile by its fruit name and shortly after by its permanent id. Names can be used again after
+ * a profile is deleted, so the id decides once it is known. Data recorded under a name before any id was seen is adopted
+ * by the first id announced for that name, and handed back if the profile turns out to be a different one. Two profiles
+ * are never merged.
  */
 public final class ProfileManager {
-	/** Schema 1 stored ownership as one flat list; schema 2 keeps the place it was seen in. */
+	/** An adopted profile whose real SkyBlock XP is this far below the stored value is a different profile. */
+	private static final double ADOPTION_LIMIT = 0.5;
+
+	/** Schema 1 stored ownership as one flat list, schema 2 keeps the place it was seen in, schema 3 adds the profile id. */
 	static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(o -> {
 		if (o.has("owned") && o.get("owned").isJsonArray()) {
 			JsonObject storage = new JsonObject();
@@ -29,7 +35,7 @@ public final class ProfileManager {
 			o.add("storage", storage);
 		}
 		return o;
-	});
+	}, o -> o);
 
 	private final Path root;
 	private final SaveQueue queue;
@@ -37,7 +43,10 @@ public final class ProfileManager {
 	private final Map<String, ProfileData> loaded = new LinkedHashMap<>();
 	private String account = "unknown";
 	private @Nullable String detected;
+	/** Several stored profiles share the announced name; nothing is recorded until the id arrives. */
+	private boolean ambiguous;
 	private ProfileData active = new ProfileData();
+	private long generation;
 
 	public ProfileManager(Path root, SaveQueue queue) {
 		this.root = root;
@@ -49,10 +58,14 @@ public final class ProfileManager {
 		if (safe.equals(account)) {
 			return;
 		}
+		// Belongs to the old account's folder, so it has to be written before the switch.
+		save();
 		account = safe;
 		loaded.clear();
 		detected = null;
+		ambiguous = false;
 		active = new ProfileData();
+		generation++;
 		if (Files.isDirectory(folder())) {
 			try (Stream<Path> files = Files.list(folder())) {
 				for (Path f : files.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
@@ -72,20 +85,108 @@ public final class ProfileManager {
 		loaded.values().stream().max(java.util.Comparator.comparingLong(d -> d.skyblockXpAt)).ifPresent(d -> active = d);
 	}
 
+	public String account() {
+		return account;
+	}
+
 	private Path folder() {
 		return root.resolve("profiles").resolve(account);
 	}
 
-	/** Called when the server names the active profile. Returns whether the active profile changed. */
-	public boolean detected(String name) {
-		String key = key(name);
-		if (key.isEmpty()) {
-			return false;
+	public ProfileContext context() {
+		return new ProfileContext(account, active.key, active.profileId, generation);
+	}
+
+	private void activate(ProfileData next) {
+		if (next == active) {
+			return;
 		}
-		boolean changed = !key.equals(detected) || !key.equals(active.key);
-		detected = key;
-		active = loaded.computeIfAbsent(key, k -> create(k, name));
-		return changed;
+		save();
+		active = next;
+		generation++;
+	}
+
+	private List<ProfileData> named(String name) {
+		String key = key(name);
+		return loaded.values().stream().filter(d -> key(d.name).equals(key)).toList();
+	}
+
+	/** Whether the confirmed profile already has this name. */
+	public boolean names(String name) {
+		return detected != null && detected.equals(active.key) && key(active.name).equals(key(name));
+	}
+
+	/** Called when the server announces a profile by name. */
+	public void detected(String name) {
+		String key = key(name);
+		if (key.isEmpty() || names(name)) {
+			return;
+		}
+		List<ProfileData> known = named(name);
+		ambiguous = known.size() > 1;
+		ProfileData next = known.isEmpty() ? create(key, name) : known.stream().max(java.util.Comparator.comparingLong(d -> d.skyblockXpAt)).orElseThrow();
+		loaded.putIfAbsent(next.key, next);
+		activate(next);
+		detected = next.key;
+	}
+
+	/** Called when the server announces the permanent id of the profile it just named. */
+	public void identified(String id) {
+		String clean = normalize(id);
+		if (clean == null || detected == null || !detected.equals(active.key)) {
+			return;
+		}
+		ProfileData owner = byId(clean);
+		if (owner != null) {
+			activate(owner);
+			detected = owner.key;
+		} else if (active.profileId == null && !ambiguous) {
+			active.profileId = clean;
+			active.adopted = active.skyblockXp > 0;
+			save();
+		} else {
+			fresh(active.name, clean);
+		}
+		ambiguous = false;
+	}
+
+	/** Same name, different profile: start a separate file. */
+	private void fresh(String name, String id) {
+		ProfileData d = create(key(name) + "-" + id.substring(0, 8), name);
+		d.profileId = id;
+		loaded.put(d.key, d);
+		activate(d);
+		detected = d.key;
+	}
+
+	/**
+	 * Undoes an adoption when the announced total is far below what was stored, which happens when a deleted profile's name
+	 * is in use again.
+	 */
+	public void checkAdoption(int skyblockXp) {
+		if (!active.adopted || !tracking()) {
+			return;
+		}
+		String id = active.profileId;
+		active.adopted = false;
+		if (id != null && active.skyblockXp > 500 && skyblockXp < active.skyblockXp * ADOPTION_LIMIT) {
+			active.profileId = null;
+			fresh(active.name, id);
+		}
+	}
+
+	public @Nullable ProfileData byId(String id) {
+		String clean = normalize(id);
+		return clean == null ? null : loaded.values().stream().filter(d -> clean.equals(d.profileId)).findFirst().orElse(null);
+	}
+
+	/** Dashed lower-case form of a UUID, or null when the text is not one. */
+	public static @Nullable String normalize(@Nullable String id) {
+		String s = id == null ? "" : id.replace("-", "").toLowerCase(Locale.ROOT);
+		if (!s.matches("[0-9a-f]{32}")) {
+			return null;
+		}
+		return s.substring(0, 8) + "-" + s.substring(8, 12) + "-" + s.substring(12, 16) + "-" + s.substring(16, 20) + "-" + s.substring(20);
 	}
 
 	/** The profile the server confirmed, or null while it is unknown. */
@@ -95,18 +196,23 @@ public final class ProfileManager {
 
 	public void forgetDetected() {
 		detected = null;
+		ambiguous = false;
 	}
 
 	/** Whether observations may be stored right now. */
 	public boolean tracking() {
-		return detected != null && detected.equals(active.key);
+		return detected != null && !ambiguous && detected.equals(active.key);
+	}
+
+	public boolean ambiguous() {
+		return ambiguous;
 	}
 
 	/** Shows another profile without affecting tracking, which follows the server again after the next message. */
 	public void view(String key) {
 		ProfileData d = loaded.get(key);
 		if (d != null) {
-			active = d;
+			activate(d);
 		}
 	}
 
@@ -116,9 +222,37 @@ public final class ProfileManager {
 		if (key.isEmpty()) {
 			return active;
 		}
-		active = loaded.computeIfAbsent(key, k -> create(k, name));
+		List<ProfileData> known = named(name);
+		ProfileData next = known.isEmpty() ? create(key, name) : known.getFirst();
+		loaded.putIfAbsent(next.key, next);
+		activate(next);
 		save();
 		return active;
+	}
+
+	/** Finds or creates the profile an import belongs to and makes it active. */
+	public ProfileData forImport(String id, String name) {
+		String clean = normalize(id);
+		if (clean == null) {
+			throw new IllegalArgumentException("Not a profile id");
+		}
+		ProfileData known = byId(clean);
+		if (known == null) {
+			List<ProfileData> unbound = named(name).stream().filter(d -> d.profileId == null).toList();
+			// Exactly one local profile of that name without an id: this is the ordinary upgrade path.
+			if (unbound.size() == 1 && named(name).size() == 1) {
+				known = unbound.getFirst();
+				known.profileId = clean;
+				known.adopted = known.skyblockXp > 0;
+			} else {
+				known = create(loaded.containsKey(key(name)) ? key(name) + "-" + clean.substring(0, 8) : key(name), name);
+				known.profileId = clean;
+				loaded.put(known.key, known);
+			}
+		}
+		activate(known);
+		save();
+		return known;
 	}
 
 	public ProfileData active() {

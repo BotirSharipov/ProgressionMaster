@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
  */
 public final class TextParser {
 	private static final Pattern PROFILE = Pattern.compile("^(?:You are playing on profile|Your profile was changed to): ([A-Za-z]+)( \\(Co-op\\))?$");
+	private static final Pattern PROFILE_ID = Pattern.compile("^Profile ID: ([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12})$");
 	private static final Pattern SKILL = Pattern.compile("^(SKILL|DUNGEON|COLLECTION|BESTIARY|GARDEN) (?:LEVEL UP|MILESTONE)? ?(.+?) (?:(\\w+) ?\u279c ?)?([IVXLC]+|\\d+)$");
 	private static final Pattern SLAYER = Pattern.compile("^LVL UP! ?\\W? ?(\\w+) Slayer LVL (\\d+)!?$");
 	private static final Pattern LEVEL_UP = Pattern.compile("^SKYBLOCK LEVEL UP(?:! | )(?:Level )?(?:\\d+ ?\u279c ?)?(\\d+)$");
@@ -50,6 +51,11 @@ public final class TextParser {
 		if (m.matches()) {
 			out.profile = m.group(1);
 			out.coop = m.group(2) != null;
+			return;
+		}
+		m = PROFILE_ID.matcher(s);
+		if (m.matches()) {
+			out.profileId = m.group(1);
 			return;
 		}
 		m = LEVEL_UP.matcher(s);

@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Everything known about one SkyBlock profile. Owned by the client thread. */
 public final class ProfileData {
-	public static final int SCHEMA = 2;
+	public static final int SCHEMA = 3;
 	private static final int MAX_MILESTONES = 200;
 	private static final int MAX_HISTORY = 400;
 
@@ -26,6 +26,10 @@ public final class ProfileData {
 	public int schemaVersion = SCHEMA;
 	public String key = "";
 	public String name = "";
+	/** Permanent SkyBlock profile id, or null until the server or an import names it. */
+	public @Nullable String profileId;
+	/** The id was attached to data that existed under the same name before; see {@link ProfileManager}. */
+	public boolean adopted;
 	public GameMode mode = GameMode.CLASSIC;
 	public boolean modeConfirmed;
 	public boolean coop;
@@ -96,6 +100,7 @@ public final class ProfileData {
 		ProfileData c = new ProfileData();
 		c.key = key;
 		c.name = name;
+		c.profileId = profileId;
 		c.mode = mode;
 		c.coop = coop;
 		c.values = new HashMap<>(values);
@@ -105,7 +110,7 @@ public final class ProfileData {
 		c.balances = new HashMap<>(balances);
 		c.storage = new LinkedHashMap<>(storage);
 		c.shards = new HashMap<>(shards);
-		c.goals = new ArrayList<>(goals);
+		c.goals = new ArrayList<>(goals.stream().map(Goal::copy).toList());
 		c.rates = new HashMap<>(rates);
 		c.budget = budget;
 		c.dungeonClass = dungeonClass;

@@ -28,6 +28,8 @@ public final class Reading {
 	public int levelXp = -1;
 	public int gainedXp;
 	public @Nullable String profile;
+	/** Permanent id of the active profile. */
+	public @Nullable String profileId;
 	public @Nullable GameMode mode;
 	public boolean coop;
 	public final Set<String> donated = new HashSet<>();
@@ -42,6 +44,6 @@ public final class Reading {
 
 	public boolean isEmpty() {
 		return values.isEmpty() && tasks.isEmpty() && balances.isEmpty() && shards.isEmpty() && skyblockXp < 0 && levelXp < 0 && gainedXp == 0
-				&& profile == null && mode == null && !coop && donated.isEmpty();
+				&& profile == null && profileId == null && mode == null && !coop && donated.isEmpty();
 	}
 }

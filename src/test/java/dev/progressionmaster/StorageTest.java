@@ -35,7 +35,7 @@ class StorageTest {
 			m.detected("Mango");
 			m.active().values.put("skill.combat", new Tracked(20, Origin.MENU, 1, false));
 			m.save();
-			assertTrue(m.detected("Apple"));
+			m.detected("Apple");
 			assertTrue(m.active().values.isEmpty());
 			m.active().mode = GameMode.IRONMAN;
 			m.save();
@@ -86,6 +86,25 @@ class StorageTest {
 		try (var s = Files.list(f.getParent())) {
 			assertTrue(s.anyMatch(x -> x.getFileName().toString().contains("corrupt")));
 		}
+	}
+
+	@Test
+	void failedWriteIsTriedAgain(@TempDir Path dir) throws IOException {
+		Path f = dir.resolve("blocked/file.json");
+		Files.writeString(dir.resolve("blocked"), "a file where a folder is needed");
+		SaveQueue q = new SaveQueue();
+		q.save(f, "{}");
+		q.save(dir.resolve("other.json"), "{}");
+		for (int i = 0; i < 200 && !Files.exists(dir.resolve("other.json")); i++) {
+			try {
+				Thread.sleep(10);
+			} catch (InterruptedException e) {
+				throw new IOException(e);
+			}
+		}
+		Files.delete(dir.resolve("blocked"));
+		q.close();
+		assertTrue(Files.exists(f), "the text was dropped after one failure");
 	}
 
 	@Test

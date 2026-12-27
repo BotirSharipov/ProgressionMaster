@@ -20,6 +20,7 @@ import dev.progressionmaster.profile.Goal;
 import dev.progressionmaster.profile.Milestone;
 import dev.progressionmaster.profile.Origin;
 import dev.progressionmaster.profile.ProfileData;
+import dev.progressionmaster.profile.ProfileContext;
 import dev.progressionmaster.profile.ProfileManager;
 import dev.progressionmaster.profile.Snapshot;
 import dev.progressionmaster.search.SearchIndex;
@@ -50,6 +51,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class App implements AutoCloseable {
 	private static final int SAVE_TICKS = 100;
+	private static final int TAB_CONFIRMATIONS = 3;
 	private static final long PRICE_AGE = 15 * 60_000;
 	private static final long DAY = 24 * 3_600_000L;
 
@@ -85,6 +87,8 @@ public final class App implements AutoCloseable {
 	private @Nullable ShardPlanner shardPlanner;
 	private @Nullable PriceBook shardPrices;
 	private boolean shardsComputing;
+	private String tabName = "";
+	private int tabSeen;
 	private String lastMenu = "";
 	private long lastSync;
 
@@ -144,7 +148,7 @@ public final class App implements AutoCloseable {
 
 	public void setAccount(UUID id) {
 		profiles.setAccount(id.toString());
-		dirty = true;
+		contextChanged();
 	}
 
 	// ---- game input, always on the client thread
@@ -188,6 +192,7 @@ public final class App implements AutoCloseable {
 		dirty = false;
 		computing = true;
 		int id = ++revision;
+		ProfileContext context = profiles.context();
 		ProfileData copy = profile().copy();
 		PriceBook book = config.prices ? prices.book() : PriceBook.EMPTY;
 		usedPrices = prices.book();
@@ -204,7 +209,10 @@ public final class App implements AutoCloseable {
 			View done = v;
 			client.execute(() -> {
 				computing = false;
-				if (done != null) {
+				// The player may have switched profiles while this was being worked out.
+				if (!context.equals(profiles.context())) {
+					dirty = true;
+				} else if (done != null) {
 					publish(done);
 				}
 			});
@@ -213,13 +221,12 @@ public final class App implements AutoCloseable {
 
 	private void publish(View v) {
 		view = v;
-		if (!v.profile.key.equals(profile().key)) {
-			dirty = true;
-			return;
-		}
 		long now = System.currentTimeMillis();
 		for (GoalPlanner.Plan p : v.plans) {
-			if (p.complete() && p.goal().completed == 0) {
+			// The view holds a copy; the stored goal is the one to update.
+			Goal stored = profile().goals.stream().filter(g -> g.id.equals(p.goal().id) && g.completed == 0).findFirst().orElse(null);
+			if (p.complete() && stored != null) {
+				stored.completed = now;
 				p.goal().completed = now;
 				unsaved = true;
 				// A goal that was already met when it was added is not news.
@@ -251,13 +258,20 @@ public final class App implements AutoCloseable {
 		if (r.isEmpty()) {
 			return;
 		}
+		long before = profiles.context().generation();
 		if (r.profile != null) {
-			boolean changed = profiles.detected(r.profile);
-			if (changed) {
-				tracker.resetSession();
-				menus.reset();
-				edited();
-			}
+			profiles.detected(r.profile);
+		}
+		if (r.profileId != null) {
+			profiles.identified(r.profileId);
+		}
+		if (r.skyblockXp >= 0) {
+			profiles.checkAdoption(r.skyblockXp);
+		}
+		if (profiles.context().generation() != before) {
+			contextChanged();
+		}
+		if (r.profile != null) {
 			if (r.mode != null && profile().detectMode(r.mode)) {
 				edited();
 			}
@@ -294,11 +308,22 @@ public final class App implements AutoCloseable {
 		apply(r, Origin.MENU);
 	}
 
-	/** @return whether the message named the active profile */
+	/** @return whether the message switched to another profile */
 	public boolean onChat(String text) {
-		Reading r = texts.chat(text);
-		apply(r, Origin.CHAT);
-		return r.profile != null;
+		long before = profiles.context().generation();
+		apply(texts.chat(text), Origin.CHAT);
+		return profiles.context().generation() != before;
+	}
+
+	/** Everything that belonged to the previous profile stops counting. */
+	private void contextChanged() {
+		view = null;
+		dirty = true;
+		unsaved = false;
+		tracker.resetSession();
+		menus.reset();
+		lastMenu = "";
+		lastSync = 0;
 	}
 
 	public void onActionBar(String text) {
@@ -308,6 +333,15 @@ public final class App implements AutoCloseable {
 	public void onTab(List<String> lines) {
 		Reading r = new Reading();
 		lines.forEach(l -> texts.tab(l, r));
+		if (r.profile != null && !profiles.names(r.profile)) {
+			// The tab list lags behind a switch, so another name has to be shown repeatedly before it counts.
+			tabSeen = r.profile.equals(tabName) ? tabSeen + 1 : 1;
+			tabName = r.profile;
+			if (tabSeen < TAB_CONFIRMATIONS) {
+				return;
+			}
+		}
+		tabSeen = 0;
 		apply(r, Origin.DISPLAY);
 	}
 
@@ -322,12 +356,12 @@ public final class App implements AutoCloseable {
 	}
 
 	public void leftServer() {
-		profiles.forgetDetected();
-		menus.reset();
 		if (unsaved) {
 			unsaved = false;
 			profiles.save();
 		}
+		profiles.forgetDetected();
+		menus.reset();
 	}
 
 	// ---- edits from the interface
@@ -372,18 +406,12 @@ public final class App implements AutoCloseable {
 
 	public void createProfile(String name) {
 		profiles.createManually(name);
-		tracker.resetSession();
-		edited();
+		contextChanged();
 	}
 
 	public void viewProfile(String key) {
-		if (unsaved) {
-			unsaved = false;
-			profiles.save();
-		}
 		profiles.view(key);
-		tracker.resetSession();
-		dirty = true;
+		contextChanged();
 	}
 
 	public Goal addGoal(Goal g) {
