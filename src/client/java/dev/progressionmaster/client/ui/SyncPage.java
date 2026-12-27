@@ -85,7 +85,7 @@ final class SyncPage implements Page {
 	private int welcome(int x, int y, int w) {
 		Ui ui = screen.ui;
 		int end = ui.wrap("Welcome. ProgressionMaster needs to know your progress once. Join SkyBlock so your profile is recognised, then open the menus listed here. An import can do most of that for you if you have an import address.", x + 10, y + 9, w - 130, Theme.TEXT);
-		ui.button("setup:done", "Go to the dashboard", x + w - 112, y + 9, 102, 16, true, "You can come back with /pm sync", () -> {
+		ui.button("setup:done", "Open dashboard", x + w - 112, y + 9, 102, 16, true, "You can come back with /pm sync", () -> {
 			screen.app.config().setupDone = true;
 			screen.app.saveConfig();
 			screen.show(PageId.OVERVIEW);
@@ -108,7 +108,7 @@ final class SyncPage implements Page {
 		boolean has = screen.app.profiles.hasProfile();
 		ui.mark(has ? State.COMPLETED : State.UNKNOWN, x + 9, y + 7, Theme.ACCENT);
 		ui.text(has ? p.name + ", " + p.mode.label() + (p.coop ? ", co-op" : "") : "No profile yet", x + 20, y + 5, Theme.TEXT);
-		ui.text(ui.fit(!has ? "Join SkyBlock, or import your selected profile" : screen.app.profiles.tracking() ? "Confirmed by the server, progress is being read" : "Shown from saved data. Join SkyBlock to continue reading.", w - 28), x + 20, y + 16, Theme.MUTED);
+		ui.text(ui.fit(!has ? "Join SkyBlock so it is recognised" : screen.app.profiles.tracking() ? "Confirmed by the server" : "Shown from saved data. Join SkyBlock to continue reading.", w - 28), x + 20, y + 16, Theme.MUTED);
 		return y + 37;
 	}
 

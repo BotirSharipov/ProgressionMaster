@@ -104,6 +104,23 @@ class ReconciliationTest {
 		assertEquals(3, evaluate(p).of("minion.wheat").finished(), "crafted tiers are permanent");
 	}
 
+	@Test
+	void accessoryProgressOfTheFirstVersionMovesToTheFullLine() {
+		p.values.put("accessory.speed_ring", new dev.progressionmaster.profile.Tracked(2, Origin.MENU, NOW, false));
+		p.values.put("accessory.zombie_ring", new dev.progressionmaster.profile.Tracked(0, Origin.MENU, NOW, false));
+		p.pinned.add("accessory.speed_ring");
+		dev.progressionmaster.profile.Goal g = new dev.progressionmaster.profile.Goal();
+		g.objective = "accessory.speed_ring";
+		g.target = 3;
+		p.goals.add(g);
+		assertTrue(dev.progressionmaster.track.Renames.apply(p, DATA));
+		assertEquals(3, value("accessory.speed_talisman"), "the artifact is now the third tier");
+		assertNull(p.value("accessory.zombie_talisman"));
+		assertEquals(Set.of("accessory.speed_talisman"), p.pinned);
+		assertEquals(4, g.target);
+		assertFalse(dev.progressionmaster.track.Renames.apply(p, DATA));
+	}
+
 	private static MenuSnapshot bag(int page, String... ids) {
 		MenuSnapshot.Slot[] s = new MenuSnapshot.Slot[ids.length];
 		for (int i = 0; i < ids.length; i++) {

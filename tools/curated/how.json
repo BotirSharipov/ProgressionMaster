@@ -30,7 +30,14 @@
   "Heart of the Forest",
   "Slayer",
   "Skills",
-  "Dungeons"
+  "Dungeons",
+  "Commissions",
+  "Mithril Powder",
+  "Frozen Corpses",
+  "Crystal Nucleus",
+  "Tree Gift",
+  "Ender Dragon",
+  "Forest Whispers"
  ],
  "how": {
   "essence.wither.": [
@@ -216,6 +223,42 @@
   ],
   "skill.hunting": [
    "Catch creatures with traps, nets, lassos and Black Holes, and fuse shards. New shards give Hunting experience."
+  ],
+  "mining.hotm": [
+   "Earn Heart of the Mountain experience, mostly by completing commissions in the Dwarven Mines, Crystal Hollows and Glacite Tunnels."
+  ],
+  "mining.potm": [
+   "Open the Heart of the Mountain with /hotm and upgrade the Core of the Mountain with powder."
+  ],
+  "mining.commissions": [
+   "Take commissions from the King or an Emissary in the Dwarven Mines, or in the Crystal Hollows and Dwarven Base Camp, and complete them."
+  ],
+  "mining.powder.": [
+   "Earned by mining and by completing commissions. Spent powder still counts here."
+  ],
+  "mining.corpses": [
+   "Find Frozen Corpses in Glacite Mineshafts and loot them. Better corpses need a key."
+  ],
+  "mining.nucleus": [
+   "Collect the five crystals in the Crystal Hollows and place them in the Crystal Nucleus."
+  ],
+  "foraging.hotf": [
+   "Earn Heart of the Forest experience from Tree Gifts and Starlyn Contests on Galatea."
+  ],
+  "foraging.cotf": [
+   "Open the Heart of the Forest with /hotf and upgrade the Center of the Forest with whispers."
+  ],
+  "foraging.tree_gifts": [
+   "Help to cut down whole trees on Galatea. Each finished tree gives a Tree Gift."
+  ],
+  "foraging.whispers.": [
+   "Earned from Tree Gifts and foraging on Galatea. Spent whispers still count here."
+  ],
+  "combat.dragon.": [
+   "Collect Summoning Eyes from Zealots, place eight of them in the Dragon's Nest in the End, and defeat the dragon. Which one appears is random."
+  ],
+  "boss.": [
+   "Defeat this boss repeatedly. Each kill counts for its collection."
   ]
  }
 }

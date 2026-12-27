@@ -4,6 +4,9 @@
 src/main/resources/assets/progressionmaster/data/** -text
 tools/vendor/skyshards/** -text
 
+backend/** text eol=lf
+src/test/resources/** -text
+
 gradlew text eol=lf
 *.sh text eol=lf
 *.bat text eol=crlf

@@ -76,13 +76,15 @@ final class OverviewPage implements Page {
 		boolean busy = app.sync.running();
 		int bw = 78;
 		ui.button("sync:home", busy ? "Working..." : "Sync profile", x + w - bw - 7, y + 7, bw, 16, !busy, app.config().syncUrl.isBlank() ? "Shows which menus to open" : "Import your profile now", () -> SyncPage.start(screen));
-		int bar = Math.min(110, w / 4);
+		int bar = w < 340 ? 0 : Math.min(110, w / 4);
 		int room = w - bw - bar - 34;
 		double known = t.objectives() == 0 ? 0 : 1 - (double) t.unknown() / t.objectives();
 		ui.text(ui.fit(Fmt.whole(t.objectives() - t.unknown()) + " of " + Fmt.whole(t.objectives()) + " objectives synchronised", room), x + 9, y + 6, Theme.TEXT);
 		boolean over = ui.hit("sync:status", x + 9, y + 16, room, 10, "Synchronisation details", b -> screen.show(PageId.SYNC));
 		ui.text(ui.fit(SyncPage.status(app), room), x + 9, y + 17, failed ? Theme.WARN : over ? Theme.TEXT : Theme.MUTED);
-		ui.bar(x + w - bw - bar - 16, y + 13, bar, 4, known, Theme.ACCENT);
+		if (bar > 0) {
+			ui.bar(x + w - bw - bar - 16, y + 13, bar, 4, known, Theme.ACCENT);
+		}
 		return y + 37;
 	}
 

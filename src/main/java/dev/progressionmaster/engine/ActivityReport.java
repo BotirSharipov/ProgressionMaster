@@ -64,10 +64,10 @@ public record ActivityReport(Focus focus, double fraction, List<Status> core, @N
 		}
 		String why;
 		if (best != null) {
-			why = most + (most == 1 ? " locked objective waits" : " locked objectives wait") + " for " + best.objective().name();
+			why = most + (most == 1 ? " locked objective waits" : " locked objectives wait") + " for it";
 		} else {
 			best = core.stream().filter(s -> s.known() && s.state().open()).findFirst().orElse(null);
-			why = best != null ? best.objective().name() + " is furthest behind" : unknown > 0 ? "Not enough is synchronised to say" : "Nothing holds this back";
+			why = best != null ? "it is furthest behind" : unknown > 0 ? "Not enough is synchronised to say" : "Nothing holds this back";
 		}
 		return new ActivityReport(focus, total == 0 ? 0 : done / total, List.copyOf(core), best, why, unknown, total);
 	}

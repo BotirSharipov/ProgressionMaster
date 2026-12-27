@@ -151,6 +151,7 @@ public final class MainScreen extends Screen {
 		EditBox b = fields.get(key);
 		if (b != null) {
 			b.setValue(value);
+			b.moveCursorToStart(false);
 		}
 	}
 

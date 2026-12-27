@@ -37,6 +37,7 @@ import dev.progressionmaster.track.MenuCapture;
 import dev.progressionmaster.track.MenuParser;
 import dev.progressionmaster.track.MenuSnapshot;
 import dev.progressionmaster.track.Reading;
+import dev.progressionmaster.track.Renames;
 import dev.progressionmaster.track.TextParser;
 import dev.progressionmaster.track.Tracker;
 import java.nio.file.Path;
@@ -165,6 +166,7 @@ public final class App implements AutoCloseable {
 
 	public void setAccount(UUID id) {
 		profiles.setAccount(id.toString());
+		profiles.all().forEach(p -> Renames.apply(p, data));
 		contextChanged();
 	}
 

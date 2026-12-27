@@ -60,7 +60,7 @@ final class EconomyPage implements Page {
 				total = total == null ? p.cost() : total.plus(p.cost());
 			}
 		}
-		ui.text(ui.fit(total == null ? "Add goals to see what they will cost" : "Your goals: " + Words.cost(total) + (total.unpriced().isEmpty() ? "" : ", " + total.unpriced().size() + " parts without a price"), cw - 170), x + 9, cy + 34, Theme.MUTED);
+		ui.text(ui.fit(total == null ? "Add goals to see what they will cost" : "Your goals: " + Words.cost(total) + (total.unpriced().isEmpty() ? "" : ", " + total.unpriced().size() + (total.unpriced().size() == 1 ? " part" : " parts") + " without a price"), cw - 170), x + 9, cy + 34, Theme.MUTED);
 		ui.text(ui.fit(prices(v), cw - 90), x + 9, cy + 45, Theme.FAINT);
 		if (screen.app.config().prices) {
 			ui.button("prices", "Refresh", x + cw - 52, cy + 39, 46, 14, false, "Bazaar and lowest auction prices",

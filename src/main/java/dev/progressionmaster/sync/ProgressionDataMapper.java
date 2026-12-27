@@ -66,14 +66,14 @@ public final class ProgressionDataMapper {
 				continue;
 			}
 			c[0]++;
-			int before = out.values.size();
+			int before = out.values.size() + out.tiers.size();
 			try {
 				read(r, o, root, out);
 			} catch (IllegalStateException | UnsupportedOperationException | NumberFormatException | ClassCastException e) {
 				// One field of an unexpected type must not lose the rest.
 				report.notes.add("Unexpected value for " + o.name());
 			}
-			c[1] += out.values.size() > before ? 1 : 0;
+			c[1] += out.values.size() + out.tiers.size() > before ? 1 : 0;
 		}
 		balances(p, out);
 		int sb = whole(ProfilePayload.at(p.member(), "leveling.experience"));
@@ -99,7 +99,7 @@ public final class ProgressionDataMapper {
 		if (gear.isEmpty()) {
 			report.notes.add("No inventories in the answer. Turn on the inventory API in SkyBlock's settings to include equipment.");
 		}
-		report.objectives = (int) out.values.stream().map(Reading.Value::objective).distinct().count();
+		report.objectives = (int) java.util.stream.Stream.concat(out.values.stream().map(Reading.Value::objective), out.tiers.keySet().stream()).distinct().count();
 		report.items = gear.values().stream().mapToInt(List::size).sum();
 		Set<String> known = new HashSet<>();
 		data.api().rules().forEach(r -> known.add(r.path().split("[.:]")[0]));

@@ -311,10 +311,13 @@ public final class GearAdvisor {
 		String verdict;
 		if (first == null && replace == null) {
 			verdict = "Nothing better was found by stats.";
-		} else if (replace == null || first != null && worth(first.gain, first.cost) >= worth(replace.score - base, replace.cost)) {
-			verdict = "Upgrade it first: " + first.name + " gives more for its price than a replacement.";
+		} else if (replace == null) {
+			verdict = "No stronger item is open to you by stats, so improve this one. " + first.name + " adds the most for its price" + (first.cost.complete() ? "." : ", as far as prices are known.");
+		} else if (first != null && worth(first.gain, first.cost) >= worth(replace.score - base, replace.cost)) {
+			verdict = "Improve it first: " + first.name + " adds more for its price than switching to " + replace.item.name() + ".";
 		} else {
-			verdict = "Replacing it with " + replace.item.name() + " gives more for its price than upgrading. Save up for that.";
+			boolean dear = profile.spendable() >= 0 && replace.cost.coins() > profile.spendable();
+			verdict = replace.item.name() + " adds more for its price than improving this one." + (dear ? " It is above your budget, so save up first." : "");
 		}
 		return new Improvement(own, extra, List.copyOf(out), verdict);
 	}

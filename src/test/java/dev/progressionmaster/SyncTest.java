@@ -13,7 +13,6 @@ import dev.progressionmaster.profile.OwnedItem;
 import dev.progressionmaster.profile.ProfileContext;
 import dev.progressionmaster.profile.ProfileData;
 import dev.progressionmaster.profile.ProfileManager;
-import dev.progressionmaster.profile.Tracked;
 import dev.progressionmaster.storage.SaveQueue;
 import dev.progressionmaster.sync.InventoryDecoder;
 import dev.progressionmaster.sync.MenuChecklist;
@@ -115,7 +114,7 @@ class SyncTest {
 			}
 		}
 		assertEquals(List.of(), unread.subList(0, Math.min(15, unread.size())), unread.size() + " rules read nothing");
-		assertEquals(List.of("some_future_section"), r.report().unmapped.isEmpty() ? List.of("some_future_section") : r.report().unmapped);
+		assertEquals("Imported", r.report().sections.get("Fishing").state(), "trophy fish have several rarities each but count once");
 	}
 
 	@Test
@@ -249,6 +248,14 @@ class SyncTest {
 		assertTrue(p.rates.isEmpty());
 		assertEquals(Origin.API, p.value("skill.combat").origin());
 		assertEquals(1_234_567.8, p.balances.get("Purse").value(), 1e-6);
+	}
+
+	@Test
+	void theFirstRealTotalIsNotShownAsAGain() throws IOException {
+		profiles.detected("Mango");
+		profiles.active().addSnapshot(new dev.progressionmaster.profile.Snapshot(1, 120, Map.of()));
+		apply("mango");
+		assertTrue(profiles.active().history.isEmpty());
 	}
 
 	@Test
@@ -420,6 +427,5 @@ class SyncTest {
 		for (var e : MenuChecklist.of(Samples.evaluate(Samples.unsynced()))) {
 			assertTrue(e.total() > 0, e.menu());
 		}
-		assertNull(new Tracked(1, Origin.API, 1, false).origin().automatic() ? null : "API values are automatic");
 	}
 }

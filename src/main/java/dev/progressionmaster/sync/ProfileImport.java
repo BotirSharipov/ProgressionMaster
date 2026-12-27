@@ -35,6 +35,10 @@ public final class ProfileImport {
 			old.put(id, p.value(id));
 			extra.put(id, p.extraTiers.getOrDefault(id, Set.of()));
 		}
+		if (p.skyblockXp < 0 && r.skyblockXp >= 0) {
+			// Earlier days only held what was known then, so comparing them with the real total would look like a gain.
+			p.history.clear();
+		}
 		tracker.takeConflicts();
 		tracker.apply(p, r, Origin.API, at);
 		tracker.gear(p, result.gear(), at);
