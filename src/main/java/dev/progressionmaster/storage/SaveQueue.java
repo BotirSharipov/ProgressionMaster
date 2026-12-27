@@ -43,7 +43,8 @@ public final class SaveQueue implements AutoCloseable {
 
 	@Override
 	public void close() {
-		failed.forEach((file, json) -> executor.execute(() -> {
+		// Runs after everything already queued, so a write that is failing right now is retried too.
+		executor.execute(() -> failed.forEach((file, json) -> {
 			if (failed.remove(file, json) && !pending.containsKey(file)) {
 				try {
 					JsonStore.write(file, json);

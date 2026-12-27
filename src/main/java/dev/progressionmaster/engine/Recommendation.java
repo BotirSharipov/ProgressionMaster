@@ -14,9 +14,11 @@ import org.jspecify.annotations.Nullable;
  * @param hours      time from the player's own recorded pace, or null
  * @param unlocks    how many objectives wait for this step
  * @param affordable null when the budget or the cost is unknown
+ * @param missing    other currencies that are still missing, in words; null when balances are not known
+ * @param benefits   what finishing the step gives
  */
 public record Recommendation(Status status, double target, int tier, double score, List<Part> parts, Estimate estimate,
-		@Nullable Double hours, int unlocks, @Nullable Boolean affordable) {
+		@Nullable Double hours, int unlocks, @Nullable Boolean affordable, @Nullable List<String> missing, List<String> benefits) {
 	/**
 	 * @param value  normalised factor from 0 to 1
 	 * @param points contribution to the score

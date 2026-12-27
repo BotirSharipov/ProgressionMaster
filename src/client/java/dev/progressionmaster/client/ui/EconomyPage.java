@@ -38,7 +38,12 @@ final class EconomyPage implements Page {
 		ui.card(x, cy, cw, 58);
 		ui.text("Budget", x + 9, cy + 9, Theme.TEXT);
 		double budget = v.profile.budget;
-		ui.text(budget < 0 ? "Not set, so recommendations do not consider it" : Fmt.compact(budget) + " coins", x + 9, cy + 21, Theme.MUTED);
+		double usable = v.profile.spendable();
+		ui.text(budget >= 0 ? Fmt.compact(budget) + " coins" : v.profile.budgetShare <= 0 ? "Not set, recommendations ignore it" : usable < 0 ? "Purse and bank are not known yet" : Fmt.compact(usable) + " coins, " + Math.round(v.profile.budgetShare * 100) + "% of purse and bank", x + 9, cy + 21, Theme.MUTED);
+		ui.button("budget:share", v.profile.budgetShare <= 0 ? "Use my coins" : Math.round(v.profile.budgetShare * 100) + "% of my coins", x + cw - 146, cy + 23, 140, 14, budget < 0 && v.profile.budgetShare > 0, "Takes a share of your purse and bank as the budget when no amount is set", () -> {
+			double s = screen.app.profile().budgetShare;
+			screen.app.setBudgetShare(s >= 1 ? 0 : s + 0.25);
+		});
 		screen.drawField("budget", x + cw - 146, cy + 6, 70);
 		ui.button("budget:set", "Set", x + cw - 73, cy + 6, 30, 14, true, null, () -> {
 			double b = Text.number(screen.fieldText("budget"));
@@ -55,7 +60,7 @@ final class EconomyPage implements Page {
 				total = total == null ? p.cost() : total.plus(p.cost());
 			}
 		}
-		ui.text(ui.fit(total == null ? "Add goals to see what they will cost" : "Your goals: " + Words.cost(total) + (total.unpriced().isEmpty() ? "" : ", " + total.unpriced().size() + " parts without a price"), cw - 18), x + 9, cy + 34, Theme.MUTED);
+		ui.text(ui.fit(total == null ? "Add goals to see what they will cost" : "Your goals: " + Words.cost(total) + (total.unpriced().isEmpty() ? "" : ", " + total.unpriced().size() + " parts without a price"), cw - 170), x + 9, cy + 34, Theme.MUTED);
 		ui.text(ui.fit(prices(v), cw - 90), x + 9, cy + 45, Theme.FAINT);
 		if (screen.app.config().prices) {
 			ui.button("prices", "Refresh", x + cw - 52, cy + 39, 46, 14, false, "Bazaar and lowest auction prices",

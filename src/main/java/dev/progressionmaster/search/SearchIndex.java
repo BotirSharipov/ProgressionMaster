@@ -16,7 +16,7 @@ public final class SearchIndex {
 	public record Hit(@Nullable Objective objective, @Nullable ItemInfo item) {
 	}
 
-	private record Entry(String name, String extra, Hit hit) {
+	private record Entry(String name, String extra, String text, Hit hit) {
 	}
 
 	private final List<Entry> entries = new ArrayList<>();
@@ -31,13 +31,13 @@ public final class SearchIndex {
 			if (o.wiki() != null) {
 				extra.append(' ').append(Text.key(o.wiki()));
 			}
-			o.how().forEach(h -> extra.append(' ').append(Text.key(h)));
-			entries.add(new Entry(Text.key(o.name()), extra.toString(), new Hit(o, null)));
+			// Instructions mention many other things, so a match there counts least.
+			entries.add(new Entry(Text.key(o.name()), extra.toString(), Text.key(String.join(" ", o.how())), new Hit(o, null)));
 		}
 		for (ItemInfo i : data.items().values()) {
 			// Items that already are an objective would only repeat it.
 			if (i.category() != null && !i.category().equals("ACCESSORY") && data.ofItem(i.id()).isEmpty()) {
-				entries.add(new Entry(Text.key(i.name()), i.id().toLowerCase(Locale.ROOT), new Hit(null, i)));
+				entries.add(new Entry(Text.key(i.name()), i.id().toLowerCase(Locale.ROOT), "", new Hit(null, i)));
 			}
 		}
 	}
@@ -61,6 +61,8 @@ public final class SearchIndex {
 					score += at == 0 || e.name.charAt(at - 1) == ' ' ? 30 : 12;
 				} else if (e.extra.contains(w)) {
 					score += 4;
+				} else if (w.length() > 2 && e.text.contains(w)) {
+					score -= 2;
 				} else {
 					all = false;
 					break;

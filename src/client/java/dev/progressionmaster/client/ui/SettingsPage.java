@@ -94,6 +94,7 @@ final class SettingsPage implements Page {
 		row("hud", "HUD", "Pinned objectives, level and goals on screen", "Edit", false, () -> Minecraft.getInstance().gui.setScreen(new HudEditorScreen(screen, screen.app)));
 
 		heading("Data");
+		row("sync", "Profile import", c.syncUrl.isBlank() ? "Off. The mod reads the menus you open" : "On request only, through " + c.syncUrl, "Open", false, () -> screen.show(PageId.SYNC));
 		toggle("items", "Remember items you see", "Used for equipment and accessory suggestions, kept on this computer", c.trackItems, () -> c.trackItems = !c.trackItems);
 		toggle("prices", "Bazaar prices", "Downloads public prices from api.hypixel.net", c.prices, () -> c.prices = !c.prices);
 		String source = switch (c.auctions) {
@@ -122,7 +123,7 @@ final class SettingsPage implements Page {
 		for (SourceInfo s : sources) {
 			y = ui.wrap(s.name() + ": " + String.join(", ", s.categories()) + ". " + s.license() + ".", x + 1, y + 2, w - 2, Theme.FAINT);
 		}
-		y = ui.wrap("ProgressionMaster " + ProgressionMasterClient.version() + " is unofficial and not affiliated with Hypixel or Mojang. Modifications on Hypixel are used at your own risk. The mod only reads what the game shows you and sends nothing about you anywhere.",
+		y = ui.wrap("ProgressionMaster " + ProgressionMasterClient.version() + " is unofficial and not affiliated with Hypixel or Mojang. Modifications on Hypixel are used at your own risk. The mod reads what the game shows you. It sends nothing about you anywhere, unless you set an import address and press Import: then your account id and profile id go to that address.",
 				x + 1, y + 6, w - 2, Theme.FAINT);
 		ui.endScroll(scroll, px, py, pw, ph, y - top + 8);
 	}

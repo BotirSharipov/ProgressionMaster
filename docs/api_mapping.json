@@ -7,17 +7,17 @@
 "skyhanni": "SkyHanni HypixelPlayerApiJson"
 },
 "coverage": {
-"total": 2910,
+"total": 2923,
 "all": {
 "derived": 22,
 "corroborated": 1994,
-"none": 607,
-"inventory": 145,
+"none": 610,
+"inventory": 155,
 "partial": 142
 },
 "byArea": {
 "accessories": {
-"inventory": 145,
+"inventory": 155,
 "none": 23
 },
 "bestiary": {
@@ -64,7 +64,7 @@
 "hunting": {
 "derived": 1,
 "corroborated": 337,
-"none": 6
+"none": 9
 },
 "mining": {
 "derived": 5,

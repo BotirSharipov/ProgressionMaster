@@ -115,6 +115,9 @@ final class GoalsPage implements Page {
 		if (p.shortage() > 0) {
 			y = ui.wrap(Fmt.whole(p.shortage()) + " XP of this goal is not covered by objectives that are open and synced. Sync more menus to complete the plan.", x + 12, y, w - 24, Theme.WARN) + 3;
 		}
+		if (p.overBudget() > 0) {
+			y = ui.wrap("Steps worth " + Fmt.whole(p.overBudget()) + " XP were left out because they cost more than your budget.", x + 12, y, w - 24, Theme.MUTED) + 3;
+		}
 		int shown = 0;
 		for (Roadmap.Step s : p.steps()) {
 			if (s.done()) {

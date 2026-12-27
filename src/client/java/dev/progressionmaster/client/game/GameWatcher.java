@@ -2,6 +2,7 @@ package dev.progressionmaster.client.game;
 
 import dev.progressionmaster.client.App;
 import dev.progressionmaster.client.ui.MainScreen;
+import dev.progressionmaster.profile.OwnedItem;
 import dev.progressionmaster.util.Text;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -106,19 +107,20 @@ public final class GameWatcher {
 		}
 		if (ticks % (SECOND * 5) == 0) {
 			Inventory inventory = client.player.getInventory();
-			Set<String> ids = new HashSet<>();
+			List<OwnedItem> items = new ArrayList<>();
 			for (int i = 0; i < inventory.getContainerSize(); i++) {
-				add(ids, inventory.getItem(i));
+				add(items, inventory.getItem(i), i);
 			}
 			// The Rift has its own inventory; keep it apart so ordinary equipment is not forgotten.
-			app.onItems(rift ? "Rift inventory" : "Inventory", ids);
+			app.onItems(rift ? "Rift inventory" : "Inventory", items);
 		}
 	}
 
-	private void add(Set<String> ids, ItemStack stack) {
+	private void add(List<OwnedItem> items, ItemStack stack, int slot) {
 		String id = ItemReader.skyblockId(stack);
-		if (id != null && app.tracksItem(id)) {
-			ids.add(id);
+		OwnedItem item = id != null && app.tracksItem(id) ? ItemReader.owned(stack, slot) : null;
+		if (item != null) {
+			items.add(item);
 		}
 	}
 
@@ -175,13 +177,13 @@ public final class GameWatcher {
 			done = true;
 			String title = Text.clean(screen.getTitle().getString());
 			if (STORAGE.matcher(title).matches() || title.endsWith("Accessory Bag")) {
-				Set<String> ids = new HashSet<>();
+				List<OwnedItem> items = new ArrayList<>();
 				for (Slot slot : slots) {
 					if (slot.container != own) {
-						add(ids, slot.getItem());
+						add(items, slot.getItem(), slot.index);
 					}
 				}
-				app.onItems(title, ids);
+				app.onItems(title, items);
 			}
 			Set<String> names = new HashSet<>();
 			if (app.captureArmed()) {

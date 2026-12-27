@@ -7,6 +7,12 @@ import dev.progressionmaster.client.ui.MainScreen;
 import dev.progressionmaster.client.ui.PageId;
 import dev.progressionmaster.profile.GameMode;
 import dev.progressionmaster.profile.Tracked;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -36,7 +42,9 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 			app.config().election = false;
 		});
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			firstStart(context, app);
 			tracking(context, world, app);
+			importing(context, app);
 			context.runOnClient(c -> MockProfile.fill(app));
 			settle(context, app);
 			screenshots(context, app);
@@ -83,6 +91,69 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 		context.waitTicks(12);
 	}
 
+	private static void firstStart(ClientGameTestContext context, App app) {
+		check(!app.config().setupDone, "a new installation starts with the guide");
+		size(context, 1920, 1080, 4);
+		context.setScreen(() -> new MainScreen(null, app).show(PageId.SYNC));
+		context.waitTicks(6);
+		context.takeScreenshot("setup");
+		context.runOnClient(c -> app.config().setupDone = true);
+		context.setScreen(() -> null);
+	}
+
+	/** A real HTTP request to this computer, answered with a recorded reply of the backend for an invented player. */
+	private static void importing(ClientGameTestContext context, App app) {
+		Path files = Path.of("").toAbsolutePath();
+		while (files != null && !Files.isDirectory(files.resolve("src/test/resources/api"))) {
+			files = files.getParent();
+		}
+		check(files != null, "recorded answers not found");
+		Path api = files.resolve("src/test/resources/api");
+		HttpServer server;
+		try {
+			server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+		} catch (IOException e) {
+			throw new AssertionError(e);
+		}
+		String account = app.profiles.account();
+		server.createContext("/", x -> {
+			String path = x.getRequestURI().getPath();
+			byte[] body = Files.readString(api.resolve(path.startsWith("/v1/profiles/") ? "profiles.json" : "mango.json")).replace("00000000-0000-4000-8000-00000000000a", account).getBytes(StandardCharsets.UTF_8);
+			x.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+			x.sendResponseHeaders(200, body.length);
+			x.getResponseBody().write(body);
+			x.close();
+		});
+		server.start();
+		try {
+			context.runOnClient(c -> {
+				check(app.syncNow() != null, "without an address nothing is requested");
+				app.config().syncUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+				check(app.syncNow() == null, "import did not start");
+			});
+			context.waitFor(c -> !app.sync.running(), 400);
+			context.runOnClient(c -> {
+				check(app.sync.error() == null, "import failed: " + app.sync.error());
+				check("Mango".equals(app.profile().name) && app.profile().profileId != null, "imported into the wrong profile");
+				check(app.profile().sync.objectives > 1500, "only " + app.profile().sync.objectives + " objectives");
+				check(app.profile().milestones.size() == 1, "an import is not an achievement");
+				check(app.sessionXp() == 0, "an import is not session progress");
+				check(app.profiles.tracking(), "tracking must continue");
+			});
+			settle(context, app);
+			context.setScreen(() -> new MainScreen(null, app).show(PageId.SYNC));
+			context.waitTicks(6);
+			context.takeScreenshot("sync");
+			context.setScreen(() -> new MainScreen(null, app).show(PageId.EQUIPMENT));
+			context.waitTicks(6);
+			context.takeScreenshot("equipment-imported");
+			context.setScreen(() -> null);
+			context.runOnClient(c -> app.config().syncUrl = "");
+		} finally {
+			server.stop(0);
+		}
+	}
+
 	private static double value(App app, String id) {
 		Tracked t = app.profile().value(id);
 		check(t != null, id + " was not read");
@@ -106,6 +177,8 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check("Mango".equals(app.profile().name) && app.profiles.tracking(), "profile message was missed");
 		menu(context, world, "Your Skills", 19, combat);
+		check(app.profile().values.isEmpty(), "right after a switch a menu may still show the previous profile");
+		context.waitTicks(100);
 		check(value(app, "skill.combat") == 24.5, "skill level not read");
 		menu(context, world, "Tasks \u279c Slaying", 24, stack(Items.DRAGON_EGG, "\u00a7aSlay Dragons", null, "\u00a787 Tasks", "  \u00a7a\u2714 \u00a7eSlay Superior Dragon", "  \u00a7c\u2716 \u00a7eSlay Old Dragon",
 				"\u00a77Total Progress: \u00a7325%", "\u00a7f\u00a7l\u00a7m   \u00a7r \u00a7b50\u00a73/\u00a7b200 XP"));
@@ -160,7 +233,11 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 		shot(context, app, "hunting-detail", PageId.HUNTING, "attribute.c1");
 		shot(context, app, "museum", PageId.MUSEUM, null);
 		shot(context, app, "locked-detail", PageId.FORAGING, "foraging.cotf");
+		context.runOnClient(c -> app.config().focus = dev.progressionmaster.engine.Focus.MINING);
+		shot(context, app, "recommend-mining", PageId.RECOMMEND, null);
+		context.runOnClient(c -> app.config().focus = dev.progressionmaster.engine.Focus.BALANCED);
 		size(context, 854, 480, 2);
+		shot(context, app, "small-sync", PageId.SYNC, null);
 		shot(context, app, "small-overview", PageId.OVERVIEW, null);
 		shot(context, app, "small-mining", PageId.MINING, null);
 		shot(context, app, "small-detail", PageId.MINING, "mining.commissions");

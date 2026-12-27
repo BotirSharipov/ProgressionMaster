@@ -28,7 +28,7 @@ final class OverviewPage implements Page {
 		screen.scrollArea(scroll, x, y, w, h);
 		int top = ui.beginScroll(scroll, x, y, w, h);
 		w -= 5;
-		int cy = level(v, x, top, w);
+		int cy = sync(v, x, level(v, x, top, w), w);
 		boolean wide = w >= 380;
 		int left = wide ? (w - 7) * 3 / 5 : w;
 		int next = next(v, x, cy, left);
@@ -64,6 +64,26 @@ final class OverviewPage implements Page {
 				+ (t.unknown() > 0 ? ", " + Fmt.whole(t.unknown()) + " objectives not synced" : ""), w - 24), x + 12, y + 47, Theme.FAINT);
 		history(v, x + w - 88, y + 10, 76, 28);
 		return y + h + 7;
+	}
+
+	/** What is known, where it came from, and the button to refresh it. */
+	private int sync(View v, int x, int y, int w) {
+		Ui ui = screen.ui;
+		var app = screen.app;
+		ui.card(x, y, w, 30);
+		Progress.Totals t = v.progress.overall();
+		boolean failed = app.sync.phase() == dev.progressionmaster.sync.ProfileSyncService.Phase.FAILED;
+		boolean busy = app.sync.running();
+		int bw = 78;
+		ui.button("sync:home", busy ? "Working..." : "Sync profile", x + w - bw - 7, y + 7, bw, 16, !busy, app.config().syncUrl.isBlank() ? "Shows which menus to open" : "Import your profile now", () -> SyncPage.start(screen));
+		int bar = Math.min(110, w / 4);
+		int room = w - bw - bar - 34;
+		double known = t.objectives() == 0 ? 0 : 1 - (double) t.unknown() / t.objectives();
+		ui.text(ui.fit(Fmt.whole(t.objectives() - t.unknown()) + " of " + Fmt.whole(t.objectives()) + " objectives synchronised", room), x + 9, y + 6, Theme.TEXT);
+		boolean over = ui.hit("sync:status", x + 9, y + 16, room, 10, "Synchronisation details", b -> screen.show(PageId.SYNC));
+		ui.text(ui.fit(SyncPage.status(app), room), x + 9, y + 17, failed ? Theme.WARN : over ? Theme.TEXT : Theme.MUTED);
+		ui.bar(x + w - bw - bar - 16, y + 13, bar, 4, known, Theme.ACCENT);
+		return y + 37;
 	}
 
 	/** XP over the recorded days. Needs two days to say anything. */

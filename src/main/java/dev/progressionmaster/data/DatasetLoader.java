@@ -141,7 +141,8 @@ public final class DatasetLoader {
 				read(files, "guide.json", new TypeToken<List<GuideStage>>() { }), items, events, ev.get("epoch").getAsLong(),
 				read(files, "recurring.json", new TypeToken<List<Recurring>>() { }), read(files, "advice.json", new TypeToken<Advice>() { }),
 				read(files, "sources.json", new TypeToken<List<SourceInfo>>() { }), shards(files), rewards,
-				read(files, "api_map.json", new TypeToken<ApiMap>() { }));
+				read(files, "api_map.json", new TypeToken<ApiMap>() { }),
+				read(files, "upgrades.json", new TypeToken<UpgradeData>() { }));
 	}
 
 	private static ShardData shards(Map<String, String> files) throws DatasetException {

@@ -14,6 +14,9 @@ import dev.progressionmaster.client.ui.PageId;
 import dev.progressionmaster.data.DatasetException;
 import dev.progressionmaster.engine.Focus;
 import dev.progressionmaster.engine.Recommendation;
+import dev.progressionmaster.sync.MenuChecklist;
+import dev.progressionmaster.sync.SyncException;
+import dev.progressionmaster.sync.SyncReport;
 import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.ClientModInitializer;
@@ -80,7 +83,7 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 				new KeyMapping("key.progressionmaster.toggle_hud", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openKey.consumeClick()) {
-				client.gui.setScreen(new MainScreen(null, app));
+				client.gui.setScreen(home());
 			}
 			while (hudKey.consumeClick()) {
 				app.config().hud.enabled = !app.config().hud.enabled;
@@ -125,7 +128,7 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 	}
 
 	private static void register(CommandDispatcher<FabricClientCommandSource> dispatcher, String name) {
-		LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal(name).executes(c -> page(PageId.OVERVIEW));
+		LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal(name).executes(c -> open(ProgressionMasterClient::home));
 		root.then(ClientCommands.literal("guide").executes(c -> page(PageId.GUIDE)));
 		root.then(ClientCommands.literal("next").executes(ProgressionMasterClient::next));
 		root.then(ClientCommands.literal("xp").executes(c -> page(PageId.LEVELS)));
@@ -139,11 +142,19 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 							String text = StringArgumentType.getString(c, "text");
 							return open(() -> new MainScreen(null, app).search(text));
 						})));
-		root.then(ClientCommands.literal("sync").executes(ProgressionMasterClient::sync));
+		root.then(ClientCommands.literal("sync").executes(ProgressionMasterClient::sync)
+				.then(ClientCommands.literal("status").executes(ProgressionMasterClient::syncStatus))
+				.then(ClientCommands.literal("help").executes(ProgressionMasterClient::syncHelp)));
 		root.then(ClientCommands.literal("debug").executes(c -> {
 			app.diagnostics(version(), watcher.onSkyBlock()).forEach(l -> say(c, l));
 			return 1;
-		}));
+		}).then(ClientCommands.literal("capture").executes(c -> {
+			// Running a command closes the menu, so the next one is saved instead of the current one.
+			boolean armed = app.armCapture();
+			say(c, armed ? "Open the menu within a minute. It is saved in config/progressionmaster/diagnostics without names, ids or coordinates, and is not uploaded."
+					: "Diagnostics are off. Turn them on at the bottom of the Sync page.");
+			return armed ? 1 : 0;
+		})));
 		root.then(ClientCommands.literal("help").executes(ProgressionMasterClient::help));
 		dispatcher.register(root);
 	}
@@ -169,19 +180,57 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 
 	private static int sync(CommandContext<FabricClientCommandSource> c) {
 		app.invalidate();
-		boolean started = app.config().prices && app.prices.refreshNow(System.currentTimeMillis(), app.config().auctions);
-		say(c, "Progress is read whenever you open a SkyBlock menu. The most complete ones are SkyBlock Leveling > Ways to Level Up, Your Skills, Collections, Bestiary, Museum, Pets and Accessory Bag.");
-		say(c, started ? "Refreshing prices." : app.config().prices ? "Prices were checked a moment ago." : "Prices are turned off in the settings.");
+		if (app.config().prices) {
+			app.prices.refreshNow(System.currentTimeMillis(), app.config().auctions);
+		}
+		if (app.config().syncUrl.isBlank()) {
+			return page(PageId.SYNC);
+		}
+		SyncException e = app.syncNow();
+		say(c, e == null ? "Importing your profile. /pm sync status shows the result." : e.getMessage() + (e.retryAfterMillis() > 0 ? " Try again in " + dev.progressionmaster.util.Fmt.duration(e.retryAfterMillis() / 3.6e6) + "." : ""));
+		return e == null ? 1 : 0;
+	}
+
+	private static int syncStatus(CommandContext<FabricClientCommandSource> c) {
+		SyncReport r = app.profile().sync;
+		say(c, "Profile: " + (app.profiles.hasProfile() ? app.profile().name + ", " + app.profile().mode.label() : "none yet") + (app.profiles.tracking() ? ", tracking" : ", not tracking"));
+		say(c, "Import: " + (app.config().syncUrl.isBlank() ? "off" : app.sync.phase().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')) + (app.sync.error() == null ? "" : ". " + app.sync.error().getMessage()));
+		if (r != null) {
+			say(c, "Last import: " + r.objectives + " objectives, " + r.updated + " changed, " + r.conflicts.size() + " differences to check" + (r.cached ? ", from cache" : ""));
+			for (var e : r.sections.entrySet()) {
+				if (e.getValue().imported() < e.getValue().expected()) {
+					say(c, " " + e.getKey() + ": " + e.getValue().imported() + " of " + e.getValue().expected());
+				}
+			}
+		}
+		View v = app.view();
+		if (v != null) {
+			var left = MenuChecklist.of(v.progress).stream().filter(m -> !m.done()).toList();
+			say(c, left.isEmpty() ? "Every menu has been read." : left.size() + " menus still help, first: " + left.getFirst().menu());
+		}
+		return 1;
+	}
+
+	private static int syncHelp(CommandContext<FabricClientCommandSource> c) {
+		say(c, "Progress is read whenever you open a SkyBlock menu. The Sync page (/pm, then Sync) lists the menus that are still missing.");
+		say(c, "An import can fill most of it at once. It needs the address of a ProgressionMaster service, which you can run yourself, and only starts when you ask for it.");
+		say(c, "Hypixel shows only what your SkyBlock API settings allow. Turn on the API settings in the SkyBlock Menu to include inventories, collections and the Museum.");
 		return 1;
 	}
 
 	private static int help(CommandContext<FabricClientCommandSource> c) {
 		for (String s : new String[] {"/pm: open the dashboard", "/pm guide: SkyBlock Guide stages", "/pm next: what to do next", "/pm xp: SkyBlock XP by task", "/pm goals: your goals",
-				"/pm search <text>: find anything", "/pm daily: daily tasks and events", "/pm sync: how to update your progress", "/pm config: settings", "/pm hud: move the HUD",
-				"/pm debug: diagnostics without personal data"}) {
+				"/pm search <text>: find anything", "/pm daily: daily tasks and events", "/pm sync: import your profile, or see what is missing", "/pm sync status, /pm sync help", "/pm config: settings", "/pm hud: move the HUD",
+				"/pm debug: diagnostics without personal data", "/pm debug capture: save the next menu for a bug report"}) {
 			say(c, s);
 		}
 		return 1;
+	}
+
+	/** The first start opens the setup guide. */
+	private static MainScreen home() {
+		MainScreen s = new MainScreen(null, app);
+		return app.config().setupDone ? s : s.show(PageId.SYNC);
 	}
 
 	private static int page(PageId p) {

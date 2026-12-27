@@ -303,6 +303,15 @@ public final class Tracker {
 		corrections.remove(o.id());
 	}
 
+	/** Stores the items of a place together with their upgrades. */
+	public boolean seen(ProfileData p, String place, List<OwnedItem> items, long now) {
+		Set<String> ids = new HashSet<>();
+		items.forEach(i -> ids.add(i.id()));
+		boolean changed = items(p, place, ids, now) | !items.equals(p.gear.get(place));
+		p.gear.put(place, List.copyOf(items));
+		return changed;
+	}
+
 	/** Items seen in the inventory or storage prove ownership of accessories, but never their absence. */
 	public boolean items(ProfileData p, String place, Set<String> ids, long now) {
 		Set<String> old = p.storage.get(place);

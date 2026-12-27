@@ -1,45 +1,27 @@
 {
  "game": "0.28.0.15",
- "objectives": 2910,
- "tiers": 18136,
+ "objectives": 2923,
+ "tiers": 20436,
  "xpCap": 62577,
- "xpImplemented": 59166,
- "guideResolved": 1492,
+ "xpImplemented": 61696,
+ "guideResolved": 1615,
  "guideUnresolved": {
-  "Slayer Level Up": 2,
-  "Museum Donations": 3,
-  "Accessory Bag": 48,
+  "Museum Donations": 2,
   "Collect unique Mob Types": 5,
-  "Complete Golemforge Chapter III": 1,
-  "Complete Deep Caverns Chapter IV": 1,
-  "Complete Fishing Outpost Chapter III": 1,
-  "Collections": 10,
-  "Defeat Slayers": 2,
   "Defeat Arachne": 2,
-  "Museum Progression": 59,
-  "Personal Bank Upgrades": 2,
-  "Undead Essence Shop": 1,
-  "Timecharms": 1,
-  "Rift Guide": 1,
+  "Museum Progression": 14,
+  "Accessory Bag": 6,
   "Pet Score": 2,
-  "Bank Upgrades": 5,
   "Chocolate Factory Prestige": 1,
-  "Mythic Chocolate Rabbits": 1,
   "Refines Jyrre": 1,
   "Refined Dark Cacao": 1,
-  "Bestiary Progress": 1,
   "Wriggling Larva": 1,
   "Metaphysical Serum": 1,
-  "Complete Dungeons": 2,
-  "Dragon Essence Shop": 2,
-  "Bestiary Progression": 2,
-  "Anita's Shop Upgrades": 2,
+  "Dragon Essence Shop": 1,
   "Abiphone Contacts": 1,
   "Taming Cap Increases": 1,
   "McGrubber's Burger": 1,
   "Fossil Research": 1,
-  "Ice Essence Shop": 1,
-  "Defeat Kuudra": 1,
   "Reaper Peppers": 1
  },
  "unmappedItemRequirements": {
@@ -128,7 +110,7 @@
   "ZOOM_PICKAXE"
  ],
  "categories": {
-  "accessories": 168,
+  "accessories": 178,
   "bestiary": 361,
   "collections": 91,
   "combat": 28,
@@ -138,7 +120,7 @@
   "farming": 75,
   "fishing": 43,
   "foraging": 53,
-  "hunting": 344,
+  "hunting": 347,
   "mining": 78,
   "minions": 73,
   "museum": 987,
@@ -178,8 +160,8 @@
    "name": "Accessory Bag",
    "group": "Core",
    "cap": 2304,
-   "implemented": 1430,
-   "objectives": 145
+   "implemented": 1460,
+   "objectives": 155
   },
   {
    "task": "pet_score",
@@ -466,7 +448,7 @@
    "name": "Bestiary Progress",
    "group": "Slaying",
    "cap": 5635,
-   "implemented": 5307,
+   "implemented": 5637,
    "objectives": 361
   },
   {
@@ -522,7 +504,7 @@
    "name": "Powder",
    "group": "Skill Related",
    "cap": 1942,
-   "implemented": 730,
+   "implemented": 1942,
    "objectives": 3
   },
   {
@@ -722,7 +704,7 @@
    "name": "Forest Whispers",
    "group": "Skill Related",
    "cap": 620,
-   "implemented": 250,
+   "implemented": 620,
    "objectives": 1
   },
   {
@@ -730,7 +712,7 @@
    "name": "Desert Whispers",
    "group": "Skill Related",
    "cap": 620,
-   "implemented": 250,
+   "implemented": 620,
    "objectives": 1
   },
   {
@@ -754,8 +736,8 @@
    "name": "Safari Milestones",
    "group": "Skill Related",
    "cap": 220,
-   "implemented": 0,
-   "objectives": 1
+   "implemented": 220,
+   "objectives": 4
   },
   {
    "task": "attributes",

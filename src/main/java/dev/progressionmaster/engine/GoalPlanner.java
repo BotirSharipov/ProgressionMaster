@@ -19,9 +19,10 @@ public final class GoalPlanner {
 	 * @param hours    time for the steps with a recorded pace; null when there are none
 	 * @param untimed  remaining steps without a time estimate
 	 * @param shortage XP that no known objective covers, for level goals
+	 * @param overBudget XP left out of a level plan because it costs more than the budget
 	 */
 	public record Plan(Goal goal, List<Roadmap.Step> steps, double fraction, Roadmap.@Nullable Step next, Estimate cost, @Nullable Double hours,
-			int untimed, int shortage) {
+			int untimed, int shortage, int overBudget) {
 		public long left() {
 			return steps.stream().filter(s -> !s.done()).count();
 		}
@@ -75,7 +76,7 @@ public final class GoalPlanner {
 
 	public static Plan plan(Goal g, Progress p, ProfileData profile, Costs costs, Recommender recommender, Weights weights) {
 		if (g.kind == Goal.Kind.LEVEL) {
-			return level(g, p, profile, recommender, weights);
+			return level(g, p, profile, costs, recommender, weights);
 		}
 		List<Roadmap.Step> steps = steps(p, g);
 		double done = 0;
@@ -107,26 +108,32 @@ public final class GoalPlanner {
 				next = s;
 			}
 		}
-		return new Plan(g, steps, steps.isEmpty() ? 0 : done / steps.size(), next, cost == null ? Estimate.UNKNOWN : cost, hours, untimed, 0);
+		return new Plan(g, steps, steps.isEmpty() ? 0 : done / steps.size(), next, cost == null ? Estimate.UNKNOWN : cost, hours, untimed, 0, 0);
 	}
 
-	/** Picks the best ranked XP objectives until the level is covered. */
-	private static Plan level(Goal g, Progress p, ProfileData profile, Recommender recommender, Weights weights) {
-		int need = (int) g.target * 100 - p.xp();
+	/** Plays the best ranked tiers through until the level is covered. */
+	private static Plan level(Goal g, Progress p, ProfileData profile, Costs costs, Recommender recommender, Weights weights) {
+		int target = (int) g.target * 100;
 		double fraction = g.target <= 0 ? 1 : Math.clamp(p.xp() / (g.target * 100), 0, 1);
-		List<Roadmap.Step> steps = new ArrayList<>();
-		Estimate cost = null;
-		int left = need;
-		for (Recommendation r : left <= 0 ? List.<Recommendation>of() : recommender.rank(Focus.BALANCED, weights, 400)) {
-			if (left <= 0) {
-				break;
+		if (p.xp() >= target) {
+			return new Plan(g, List.of(), 1, null, Estimate.UNKNOWN, null, 0, 0, 0);
+		}
+		LevelSimulator.Result r = new LevelSimulator(p, profile, costs, recommender, weights).run(target);
+		Double hours = null;
+		int untimed = 0;
+		Roadmap.Step next = null;
+		for (Roadmap.Step s : r.steps()) {
+			Status st = p.of(s.objective());
+			ProfileData.Rate rate = profile.rates.get(s.objective().id());
+			if (rate != null && rate.perHour() > 0 && rate.hours() >= 0.05) {
+				hours = (hours == null ? 0 : hours) + (s.target() - st.value()) / rate.perHour();
+			} else {
+				untimed++;
 			}
-			if (r.xp() > 0) {
-				steps.add(new Roadmap.Step(r.status().objective(), r.target(), null, 0, r.status().state()));
-				cost = cost == null ? r.estimate() : cost.plus(r.estimate());
-				left -= r.xp();
+			if (next == null && st.state().open()) {
+				next = s;
 			}
 		}
-		return new Plan(g, steps, fraction, steps.isEmpty() ? null : steps.getFirst(), cost == null ? Estimate.UNKNOWN : cost, null, steps.size(), Math.max(0, left));
+		return new Plan(g, r.steps(), fraction, next, r.cost(), hours, untimed, Math.max(0, target - p.xp() - r.covered()), r.overBudget());
 	}
 }

@@ -11,7 +11,9 @@ public enum Focus {
 	BALANCED("Balanced", 1, 1, 0.8, 1, 0.6),
 	FAST_XP("Fastest SkyBlock XP", 2, 0.4, 1.6, 0.4, 0.4),
 	CHEAP_XP("Cheapest SkyBlock XP", 1.2, 2.4, 0.6, 0.4, 0.2),
-	STATS("Permanent stats", 0.3, 0.8, 0.6, 0.6, 2.4),
+	STATS("Best permanent upgrades", 0.3, 0.8, 0.6, 0.6, 2.4),
+	EQUIPMENT("Equipment improvement", 0.5, 1, 0.8, 0.8, 1.8, Category.ACCESSORIES, Category.PETS),
+	MONEY("Money-making", 0.2, 1, 1, 2.2, 0.2),
 	COMBAT("Combat", 1, 0.8, 0.8, 1.2, 1, Category.COMBAT, Category.BESTIARY),
 	DUNGEONS("Dungeons", 1, 0.8, 0.8, 1.2, 0.8, Category.DUNGEONS),
 	SLAYER("Slayer", 1, 0.8, 0.8, 1.2, 0.8, Category.SLAYERS),
@@ -23,7 +25,7 @@ public enum Focus {
 	CRIMSON("Crimson Isle", 1, 0.8, 0.8, 1.2, 0.8, Category.CRIMSON),
 	RIFT("Rift", 1, 0.8, 0.8, 1.2, 0.8, Category.RIFT),
 	COMPLETIONIST("Completionist", 0.4, 0.4, 2.2, 0.6, 0.2),
-	GOALS("My goals", 0.6, 0.8, 0.8, 1.6, 0.4);
+	GOALS("Custom goals", 0.6, 0.8, 0.8, 1.6, 0.4);
 
 	private final String label;
 	final double xp;

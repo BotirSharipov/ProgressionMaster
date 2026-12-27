@@ -3,8 +3,12 @@ package dev.progressionmaster.client.ui;
 import dev.progressionmaster.client.View;
 import dev.progressionmaster.config.ModConfig;
 import dev.progressionmaster.data.Objective;
+import dev.progressionmaster.engine.ActivityReport;
+import dev.progressionmaster.engine.Eligibility;
 import dev.progressionmaster.engine.Focus;
+import dev.progressionmaster.engine.Instructions;
 import dev.progressionmaster.engine.Recommendation;
+import dev.progressionmaster.engine.Status;
 import dev.progressionmaster.util.Fmt;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +18,8 @@ import net.minecraft.network.chat.Component;
 /** Ranked next steps with the reasons behind every score. */
 final class RecommendPage implements Page {
 	static final int CARD = 32;
+	/** Cards on this page also show how to do it. */
+	private static final int TALL = 42;
 	private final MainScreen screen;
 	private final Ui.Scroll scroll = new Ui.Scroll();
 	private boolean tuning;
@@ -50,21 +56,68 @@ final class RecommendPage implements Page {
 			}
 			y += columns == 5 ? 26 : 50;
 		}
+		y = activity(v, c.focus, x, y, w);
 		List<Recommendation> l = v.ranked(c.focus);
-		if (l.isEmpty()) {
+		List<Status> waiting = v.waiting(c.focus);
+		if (l.isEmpty() && waiting.isEmpty()) {
 			ui.wrap(c.focus == Focus.GOALS ? "Your goals have no open steps. Add a goal, or sync more progress." : "Nothing to rank yet. Open SkyBlock menus so your progress can be read, or enter values yourself.", x + 2, y + 6, w - 4, Theme.MUTED);
 			return;
 		}
 		int lh = bottom - y;
 		screen.scrollArea(scroll, x, y, w, lh);
 		int top = ui.beginScroll(scroll, x, y, w, lh);
-		for (int i = 0; i < l.size(); i++) {
-			int cy = top + i * (CARD + 3);
-			if (ui.visible(cy, CARD)) {
-				card(v, screen, l.get(i), "rec", x, cy, w - 5);
+		int cy = top;
+		for (Recommendation r : l) {
+			if (ui.visible(cy, TALL)) {
+				card(v, screen, r, "rec", x, cy, w - 5, true);
+			}
+			cy += TALL + 3;
+		}
+		if (!waiting.isEmpty()) {
+			ui.text("Not open yet", x + 1, cy + 5, Theme.TEXT);
+			cy += 18;
+			for (Status s : waiting) {
+				if (ui.visible(cy, 23)) {
+					waiting(v, s, x, cy, w - 5);
+				}
+				cy += 25;
 			}
 		}
-		ui.endScroll(scroll, x, y, w, lh, l.size() * (CARD + 3));
+		ui.endScroll(scroll, x, y, w, lh, cy - top);
+	}
+
+	private void waiting(View v, Status s, int x, int y, int w) {
+		Ui ui = screen.ui;
+		Objective o = s.objective();
+		boolean hovered = ui.hit("wait:" + o.id(), x, y, w, 23, o.name(), b -> screen.select(o));
+		ui.panel(x, y, w, 23, screen.selected() == o ? Theme.HOVER : hovered ? Theme.RAISED : Theme.PANEL);
+		ui.mark(s.state(), x + 9, y + 5, o.category().color());
+		String label = Eligibility.of(s).label();
+		ui.textRight(label, x + w - 7, y + 3, Theme.FAINT);
+		ui.text(ui.fit(o.name(), w - 34 - ui.font.width(label)), x + 20, y + 3, Theme.TEXT);
+		String why = s.blockers().isEmpty() ? o.event() == null ? "" : "Waits for " + v.progress.events().get(o.event()).event().name() : "Needs " + DetailPanel.join(v.progress.data(), s.blockers());
+		ui.text(ui.fit(why, w - 28), x + 20, y + 13, Theme.MUTED);
+	}
+
+	/** Standing of the chosen activity and what holds it back. */
+	private int activity(View v, Focus f, int x, int y, int w) {
+		ActivityReport a = v.activity(f);
+		if (a == null) {
+			return y;
+		}
+		Ui ui = screen.ui;
+		int color = f.only().iterator().next().color();
+		ui.card(x, y, w, 40);
+		ui.text(f.label() + " " + Fmt.percent(a.fraction()), x + 9, y + 6, Theme.TEXT);
+		ui.bar(x + 9, y + 17, w - 18, 3, a.fraction(), color);
+		String levels = String.join("   ", a.core().stream().limit(4).map(s -> s.objective().name() + " " + (s.known() ? s.objective().type() == Objective.Type.LEVEL ? Integer.toString((int) s.value()) : Fmt.percent(s.fraction()) : "?")).toList());
+		int lx = x + 18 + ui.font.width(f.label() + " " + Fmt.percent(a.fraction()));
+		ui.text(ui.fit(levels, x + w - 9 - lx), lx, y + 6, Theme.FAINT);
+		Status b = a.bottleneck();
+		boolean over = b != null && ui.hit("bottleneck", x + 8, y + 23, w - 16, 12, b.objective().name(), k -> screen.select(b.objective()));
+		String line = (b == null ? a.why() : "Work on " + b.objective().name() + " first: " + a.why()) + (a.unknown() > a.total() / 3 ? ". " + a.unknown() + " of " + a.total() + " not synchronised" : "");
+		ui.text(ui.fit(line, w - 18), x + 9, y + 26, over ? Theme.TEXT : Theme.MUTED);
+		return y + 45;
 	}
 
 	private void slider(String name, double value, int x, int y, int w, DoubleConsumer set) {
@@ -84,12 +137,17 @@ final class RecommendPage implements Page {
 	}
 
 	static void card(View v, MainScreen screen, Recommendation r, String key, int x, int y, int w) {
+		card(v, screen, r, key, x, y, w, false);
+	}
+
+	private static void card(View v, MainScreen screen, Recommendation r, String key, int x, int y, int w, boolean tall) {
+		int height = tall ? TALL : CARD;
 		Ui ui = screen.ui;
 		Objective o = r.status().objective();
 		int accent = o.category().color();
-		boolean hovered = ui.hit(key + ":" + o.id(), x, y, w, CARD, o.name(), b -> screen.select(o));
-		ui.panel(x, y, w, CARD, screen.selected() == o ? Theme.HOVER : hovered ? Theme.RAISED : Theme.PANEL);
-		ui.g.fill(x, y + 4, x + 2, y + CARD - 4, accent);
+		boolean hovered = ui.hit(key + ":" + o.id(), x, y, w, height, o.name(), b -> screen.select(o));
+		ui.panel(x, y, w, height, screen.selected() == o ? Theme.HOVER : hovered ? Theme.RAISED : Theme.PANEL);
+		ui.g.fill(x, y + 4, x + 2, y + height - 4, accent);
 		ui.g.item(Icons.of(o.icon()), x + 7, y + 8);
 		String score = Integer.toString((int) Math.round(r.score()));
 		ui.textRight(score, x + w - 7, y + 5, Theme.TEXT);
@@ -101,9 +159,16 @@ final class RecommendPage implements Page {
 		ui.text(ui.fit(title, room), x + 28, y + 4, Theme.TEXT);
 		ui.text(ui.fit(Words.progress(r.status()), room), x + 28, y + 13, Theme.MUTED);
 		ui.text(ui.fit(Words.cost(r.estimate()) + (r.hours() == null ? "" : ", " + Fmt.duration(r.hours())) + (r.unlocks() > 0 ? ", opens " + r.unlocks() : ""), room), x + 28, y + 22, Theme.FAINT);
+		List<String> how = tall || hovered ? Instructions.of(v.progress.data(), o, r.tier()) : List.of();
+		if (tall) {
+			ui.text(ui.fit(how.isEmpty() ? "No published instructions. The wiki page may help." : how.getFirst(), w - 38), x + 28, y + 32, how.isEmpty() ? Theme.FAINT : Theme.MUTED);
+		}
 		if (hovered) {
 			List<Component> tip = new ArrayList<>();
-			tip.add(Component.literal("Score " + score + " of 100"));
+			tip.add(Component.literal(Eligibility.of(r.status()).label() + ", score " + score + " of 100"));
+			if (!r.benefits().isEmpty()) {
+				tip.add(Component.literal("Gives " + ui.fit(String.join(", ", r.benefits()), 300)).withColor(Theme.DONE));
+			}
 			for (Recommendation.Part p : r.parts()) {
 				tip.add(Component.literal(String.format(java.util.Locale.ROOT, "%4.1f  %s: %s", p.points(), p.name(), p.why())).withColor(p.points() > 0.05 ? Theme.MUTED : Theme.FAINT));
 			}

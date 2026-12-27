@@ -88,6 +88,7 @@ public final class MainScreen extends Screen {
 			case GUIDE -> new GuidePage(this);
 			case EQUIPMENT -> new EquipmentPage(this);
 			case ECONOMY -> new EconomyPage(this);
+			case SYNC -> new SyncPage(this);
 			case SETTINGS -> new SettingsPage(this);
 			case SEARCH -> new SearchPage(this);
 			default -> new CategoryPage(this, k.category);
@@ -144,6 +145,13 @@ public final class MainScreen extends Screen {
 	String fieldText(String key) {
 		EditBox b = fields.get(key);
 		return b == null ? "" : b.getValue();
+	}
+
+	void setField(String key, String value) {
+		EditBox b = fields.get(key);
+		if (b != null) {
+			b.setValue(value);
+		}
 	}
 
 	void drawField(String key, int x, int y, int width) {

@@ -105,6 +105,40 @@ public final class Costs {
 		return !craft.unpriced().isEmpty() && buy.complete() || buy.complete() && buy.coins() < craft.coins() ? buy : craft;
 	}
 
+	/**
+	 * Compares prices in other currencies, such as "4,000 Copper", with what the player has.
+	 *
+	 * @return missing amounts in words; empty when everything is covered; null when a balance is not known
+	 */
+	public static @Nullable List<String> shortOf(Estimate e, dev.progressionmaster.profile.ProfileData p) {
+		Map<String, Double> need = new java.util.LinkedHashMap<>();
+		for (String o : e.other()) {
+			int space = o.indexOf(' ');
+			double n = space < 0 ? Double.NaN : dev.progressionmaster.util.Text.number(o.substring(0, space));
+			if (Double.isNaN(n)) {
+				return null;
+			}
+			need.merge(o.substring(space + 1), n, Double::sum);
+		}
+		for (Ingredient i : e.materials()) {
+			if (i.id().startsWith("ESSENCE_")) {
+				String s = i.id().substring(8).toLowerCase(java.util.Locale.ROOT);
+				need.merge(Character.toUpperCase(s.charAt(0)) + s.substring(1) + " Essence", (double) i.amount(), Double::sum);
+			}
+		}
+		List<String> missing = new ArrayList<>();
+		for (var n : need.entrySet()) {
+			dev.progressionmaster.profile.Tracked have = p.balances.get(n.getKey());
+			if (have == null) {
+				return null;
+			}
+			if (have.value() < n.getValue()) {
+				missing.add(dev.progressionmaster.util.Fmt.whole(Math.ceil(n.getValue() - have.value())) + " " + n.getKey());
+			}
+		}
+		return missing;
+	}
+
 	/** Cost of one tier of an objective. */
 	public Estimate tier(Objective o, int index) {
 		Tier t = o.tiers().get(index);

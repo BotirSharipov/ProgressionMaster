@@ -4,12 +4,13 @@ import dev.progressionmaster.client.View;
 import dev.progressionmaster.data.Dataset;
 import dev.progressionmaster.data.GuideStage;
 import dev.progressionmaster.data.Ingredient;
-import dev.progressionmaster.data.ItemInfo;
 import dev.progressionmaster.data.Objective;
 import dev.progressionmaster.data.Requirement;
 import dev.progressionmaster.data.SourceInfo;
 import dev.progressionmaster.data.Tier;
+import dev.progressionmaster.engine.Eligibility;
 import dev.progressionmaster.engine.Estimate;
+import dev.progressionmaster.engine.Instructions;
 import dev.progressionmaster.engine.Roadmap;
 import dev.progressionmaster.engine.ShardPlanner;
 import dev.progressionmaster.engine.State;
@@ -77,7 +78,7 @@ final class DetailPanel {
 		y = Math.max(ty + 13, y + 20);
 
 		ui.mark(s.state(), x, y + 1, accent);
-		ui.text(s.state().label(), x + 9, y, Theme.state(s.state(), accent));
+		ui.text(Eligibility.of(s).label(), x + 9, y, Theme.state(s.state(), accent));
 		y += 12;
 		int n = o.tiers().size();
 		ui.rail(x, y, w, 5, n, s.reached() >= n ? n : s.reached() + (s.known() ? s.tierFraction() : 0), s.state() == State.COMPLETED ? Theme.DONE : accent);
@@ -240,32 +241,14 @@ final class DetailPanel {
 	}
 
 	private void how(Dataset d, Objective o, Status s) {
-		List<String> lines = new ArrayList<>(o.how());
-		int next = Math.min(s.reached(), Math.max(0, o.items().size() - 1));
-		if (!o.items().isEmpty() && (o.type() == Objective.Type.ITEM || o.type() == Objective.Type.DONATION || o.type() == Objective.Type.UNLOCK)) {
-			for (String id : o.type() == Objective.Type.ITEM ? List.of(o.items().get(next)) : o.items()) {
-				ItemInfo i = d.item(id);
-				if (i == null) {
-					continue;
-				}
-				String name = o.items().size() > 1 ? i.name() + ": " : "";
-				if (i.obtain() != null) {
-					lines.add(name + i.obtain());
-				}
-				i.how().stream().limit(2).forEach(h -> lines.add(name + h));
-				if (i.recipe() != null) {
-					String req = i.craftRequirement() == null ? "" : ", needs " + Roadmap.describe(d, i.craftRequirement());
-					lines.add(name + i.recipe().verb() + req);
-				}
-				if (lines.size() > 8) {
-					break;
-				}
-			}
-		}
+		List<String> lines = new ArrayList<>(Instructions.of(d, o, s.reached()));
 		d.advice().advice().stream().filter(a -> a.obj().equals(o.id()) && s.value() >= a.from() && s.value() < a.to()).forEach(a -> lines.add("Tip: " + a.text()));
 		if (!lines.isEmpty()) {
 			heading("How to get it");
 			lines.stream().distinct().forEach(l -> line(l, Theme.MUTED));
+		} else if (s.state() != State.COMPLETED) {
+			heading("How to get it");
+			line("No published instructions were found for this one.", Theme.FAINT);
 		}
 	}
 
@@ -350,7 +333,7 @@ final class DetailPanel {
 		int to = allTiers ? Math.min(n, 120) : Math.min(n, from + 5);
 		for (int i = from; i < to; i++) {
 			Tier t = o.tiers().get(i);
-			boolean done = i < s.reached();
+			boolean done = i < s.reached() || s.extra().contains(i + 1);
 			String right = t.xp() > 0 ? "+" + t.xp() + " XP" : "";
 			String left = o.tierName(i) + (o.type() == Objective.Type.COUNTER ? "  " + Fmt.compact(t.at()) : "");
 			screen.ui.text(screen.ui.fit(left, w - 50), x, y, done ? Theme.DONE : i == s.reached() ? Theme.TEXT : Theme.FAINT);

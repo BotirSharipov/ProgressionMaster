@@ -24,6 +24,7 @@ public final class Dataset {
 	private final ShardData shards;
 	private final List<LevelReward> levelRewards;
 	private final ApiMap api;
+	private final UpgradeData upgrades;
 	private final Map<Category, List<Objective>> byCategory = new EnumMap<>(Category.class);
 	private final Map<String, List<Objective>> byTask = new HashMap<>();
 	private final Map<String, List<Objective>> byItem = new HashMap<>();
@@ -33,8 +34,9 @@ public final class Dataset {
 
 	Dataset(Manifest manifest, List<Objective> objectives, List<XpTask> tasks, List<GuideStage> guide, Map<String, ItemInfo> items,
 			List<EventDef> events, long epoch, List<Recurring> recurring, Advice advice, List<SourceInfo> sources, ShardData shards,
-			List<LevelReward> levelRewards, ApiMap api) {
+			List<LevelReward> levelRewards, ApiMap api, UpgradeData upgrades) {
 		this.api = api;
+		this.upgrades = upgrades;
 		this.manifest = manifest;
 		Map<String, Objective> byId = new LinkedHashMap<>();
 		for (Category c : Category.values()) {
@@ -111,6 +113,10 @@ public final class Dataset {
 		if (i != null) {
 			return i.name();
 		}
+		if (id.startsWith("ENCHANTMENT_")) {
+			String s = id.substring(12).replace("ULTIMATE_", "").replace('_', ' ').toLowerCase(java.util.Locale.ROOT);
+			return Character.toUpperCase(s.charAt(0)) + s.substring(1) + " book";
+		}
 		if (id.startsWith("ESSENCE_")) {
 			String s = id.substring(8).toLowerCase(java.util.Locale.ROOT);
 			return Character.toUpperCase(s.charAt(0)) + s.substring(1) + " Essence";
@@ -147,6 +153,10 @@ public final class Dataset {
 
 	public ShardData shards() {
 		return shards;
+	}
+
+	public UpgradeData upgrades() {
+		return upgrades;
 	}
 
 	public ApiMap api() {

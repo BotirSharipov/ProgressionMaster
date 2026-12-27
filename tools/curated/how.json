@@ -1,0 +1,221 @@
+{
+ "note": "Short instructions written for ProgressionMaster from the wiki pages listed below. A key ending in a dot covers every objective that starts with it.",
+ "pages": [
+  "Essence",
+  "Wither Essence",
+  "Undead Essence",
+  "Dragon Essence",
+  "Spider Essence",
+  "Crimson Essence",
+  "Gold Essence",
+  "Diamond Essence",
+  "Ice Essence",
+  "Forest Essence",
+  "Fossil Essence",
+  "Safari Essence",
+  "Carnival Token",
+  "Chocolate Rabbits",
+  "Mining Fiesta",
+  "Fishing Festival",
+  "Spooky Festival",
+  "Jacob's Farming Contest",
+  "Anita",
+  "Garden",
+  "Garden Chips",
+  "Melody's Harp",
+  "Chapters",
+  "Hunting Milestones",
+  "Taming",
+  "Heart of the Mountain",
+  "Heart of the Forest",
+  "Slayer",
+  "Skills",
+  "Dungeons"
+ ],
+ "how": {
+  "essence.wither.": [
+   "Buy it from Malik at the Catacombs Entrance or in the Dungeon Hub, in the Wither Essence Shop.",
+   "Wither Essence comes from dungeon reward chests, dungeon secrets, salvaging and Guildford's races in the Dungeon Hub."
+  ],
+  "essence.undead.": [
+   "Buy it from Malik at the Catacombs Entrance or in the Dungeon Hub, in the Undead Essence Shop.",
+   "Undead Essence comes from dungeon reward chests and from salvaging dungeon items."
+  ],
+  "essence.dragon.": [
+   "Buy it from Tyzzo next to the Draconic Altar in the Void Slate.",
+   "Dragon Essence comes from sacrificing items at the Draconic Altar, salvaging, and Tyzzo's offers on the Garden."
+  ],
+  "essence.spider.": [
+   "Buy it from the Spider Tamer in Arachne's Sanctuary, Spider's Den.",
+   "Spider Essence comes from mobs in Arachne's Burrow, dungeon secret chests, salvaging, and the Spider Tamer's offers on the Garden."
+  ],
+  "essence.crimson.": [
+   "Buy it from Vulcan in the Forgotten Skull or the Dungeon Hub, after defeating Kuudra once.",
+   "Crimson Essence comes from Kuudra chests, salvaging and mobs on the Crimson Isle."
+  ],
+  "essence.gold.": [
+   "Buy it from Marigold in the Royal Mines of the Dwarven Mines, after defeating a Golden Goblin.",
+   "Gold Essence comes from Crystal Hollows treasure chests, the Crystal Nucleus, dungeon secret chests and salvaging."
+  ],
+  "essence.diamond.": [
+   "Buy it from Gemma in the Crystal Nucleus.",
+   "Diamond Essence comes from Crystal Hollows treasure chests, the Crystal Nucleus, dungeon secret chests and salvaging."
+  ],
+  "essence.ice.": [
+   "Buy it from Frozen Alex at the Jerry Pond.",
+   "Ice Essence comes from treasure fishing on Jerry's Workshop, dungeon secret chests, salvaging, and Frozen Alex's offers on the Garden."
+  ],
+  "essence.forest.": [
+   "Buy it from Rosemary in the Murkwater Outpost on the Moonglade Marsh.",
+   "Forest Essence comes from Tree Gifts, Starlyn Contests and salvaging."
+  ],
+  "essence.fossil.": [
+   "Buy it from Researcher Beryl in the Fossil Research Center, Dwarven Base Camp.",
+   "Fossil Essence comes from the Fossil Excavator, fossils in Glacite Mineshafts and salvaging. Peridot in your Chisel raises the amount from excavating."
+  ],
+  "essence.safari.": [
+   "Buy it from Archie at the Critter Safari Entrance on the Torrhus Canyon.",
+   "Safari Essence comes from catching critters and floor drops in the Critter Safari. Rarer critters give more, from 2 for Common to 32 for Legendary."
+  ],
+  "event.shop.": [
+   "Buy it from Doug at the Carnival with Carnival Tokens.",
+   "Carnival games cost a Carnival Ticket and pay 1 token per 100 points."
+  ],
+  "event.rabbits.": [
+   "Collect Chocolate Eggs all over SkyBlock during Hoppity's Hunt. Each egg gives a random Chocolate Rabbit.",
+   "The highest rarity you can find depends on the level of your Chocolate Factory."
+  ],
+  "event.mythic_rabbits": [
+   "Mythic Chocolate Rabbits come from Chocolate Eggs during Hoppity's Hunt. The highest rarity you can find depends on the level of your Chocolate Factory."
+  ],
+  "event.divine_rabbits": [
+   "Divine Chocolate Rabbits come from Chocolate Eggs during Hoppity's Hunt. The highest rarity you can find depends on the level of your Chocolate Factory."
+  ],
+  "event.mining_fiesta": [
+   "Mine on public islands while the Mining Fiesta runs. It happens when Cole is mayor with that perk, or when Candidate Jerry's Perkpocalypse rotates to it."
+  ],
+  "event.fishing_festival": [
+   "Fish up Sharks during the Fishing Festival. It happens when Marina is mayor with that perk, or when Foxy or Candidate Jerry brings it."
+  ],
+  "event.spooky_brackets": [
+   "Kill mobs during the three days of the Spooky Festival to collect Green and Purple Candy. The amount decides your bracket."
+  ],
+  "farming.jacob_gold.": [
+   "Join Jacob's Farming Contest while this crop is one of the three selected ones and finish in the Gold bracket or better.",
+   "Contests take place every 3 SkyBlock days and last 20 minutes."
+  ],
+  "farming.anita.": [
+   "Buy it from Anita in the Farmhouse or on your Garden with Jacob's Tickets and medals from farming contests."
+  ],
+  "garden.level": [
+   "Reach crop milestones and accept visitor offers on your Garden. Both give Garden experience."
+  ],
+  "garden.upgrade.": [
+   "Buy crop upgrades at the Desk on your Garden with Copper. Visitors pay Copper for accepted offers."
+  ],
+  "garden.milestone.": [
+   "Harvest this crop on your Garden. The Desk shows the milestone and what is left."
+  ],
+  "garden.plots": [
+   "Clean the plot on your Garden, then pay its price in Compost at the Desk."
+  ],
+  "garden.composter.": [
+   "Open the Composter on your Garden and buy the upgrade there."
+  ],
+  "farming.chip.": [
+   "Open Garden Chips with /chips or through Jeff. Redeeming extra chips of the same type raises the rarity, Sowdust raises the level."
+  ],
+  "dungeon.catacombs": [
+   "Complete runs in the Catacombs. Higher floors and better scores give more Catacombs experience."
+  ],
+  "dungeon.class.": [
+   "Play this class in the Catacombs. The class you picked for the run gets the class experience."
+  ],
+  "dungeon.floors": [
+   "Enter the floor through Mort at the Catacombs Entrance or the Party Finder, and defeat its boss."
+  ],
+  "dungeon.master": [
+   "Enter the Master Mode floor through Mort or the Party Finder, and defeat its boss."
+  ],
+  "mining.perk.": [
+   "Open the Heart of the Mountain with /hotm. Tokens of the Mountain unlock a perk, and the powder named above levels it.",
+   "Each Heart of the Mountain tier gives more tokens. Powder comes from mining and commissions."
+  ],
+  "foraging.perk.": [
+   "Open the Heart of the Forest with /hotf. Tokens of the Forest unlock a perk, and whispers level it.",
+   "Each Heart of the Forest tier gives more tokens."
+  ],
+  "quest.harp.": [
+   "Play this song on the harp at Melody's Plateau in the Park, in front of Melody. Better runs count for the higher accuracy steps."
+  ],
+  "chapter.": [
+   "Open Chapters in the SkyBlock Menu, or type /chapters. Finish every task of this tier to unlock the next one."
+  ],
+  "hunting.milestone.": [
+   "Hunt creatures in this way. David Hunterborough in Tangleburg keeps track of the milestones and upgrades David's Cloak."
+  ],
+  "pets.taming_cap": [
+   "Give George the pets he asks for once you reach Taming 50. Each one raises the cap by one level and is not returned."
+  ],
+  "slayer.zombie": [
+   "Start a quest with Maddox in the Hub, kill zombies until the Revenant Horror appears, and defeat it.",
+   "Each boss gives Slayer experience. Higher tiers give more."
+  ],
+  "slayer.spider": [
+   "Start a quest with Maddox in the Hub, kill spiders until the Tarantula Broodfather appears, and defeat it.",
+   "Needs a Tier II Revenant Horror first."
+  ],
+  "slayer.wolf": [
+   "Start a quest with Maddox in the Hub, kill wolves until the Sven Packmaster appears, and defeat it.",
+   "Needs a Tier II Tarantula Broodfather first."
+  ],
+  "slayer.enderman": [
+   "Start a quest with Maddox, kill Endermen in the End until the Voidgloom Seraph appears, and defeat it.",
+   "Needs a Tier IV Sven Packmaster first."
+  ],
+  "slayer.blaze": [
+   "Start a quest with Maddox, kill Blazes on the Crimson Isle until the Inferno Demonlord appears, and defeat it.",
+   "Needs a Tier IV Voidgloom Seraph first."
+  ],
+  "slayer.vampire": [
+   "Fight vampires at the Stillgore Chateau in the Rift until the Riftstalker Bloodfiend appears, and defeat it."
+  ],
+  "skill.farming": [
+   "Harvest crops on the Garden or the Farming Islands. Visitors, crop milestones and pests on the Garden give more.",
+   "Levels above 50 need cap increases from Anita, paid with contest medals."
+  ],
+  "skill.mining": [
+   "Mine ores, Mithril and gemstones. Commissions in the Dwarven Mines and Crystal Hollows give extra experience."
+  ],
+  "skill.combat": [
+   "Kill mobs. Tougher mobs give more experience, for example on the Crimson Isle and in the End."
+  ],
+  "skill.foraging": [
+   "Chop trees in the Park, and later on the Moonglade Marsh and Torrhus Canyon, where Tree Gifts add experience."
+  ],
+  "skill.fishing": [
+   "Fish in water or lava, and kill the sea creatures you catch. Trophy fishing and the Backwater Bayou help later."
+  ],
+  "skill.enchanting": [
+   "Play the Experimentation Table on your island every day. Enchanting items at the table also gives experience."
+  ],
+  "skill.alchemy": [
+   "Brew potions in a Brewing Stand. Enchanted ingredients such as Enchanted Sugar Cane give the most experience."
+  ],
+  "skill.taming": [
+   "Keep a pet equipped. Part of the experience your pet earns becomes Taming experience."
+  ],
+  "skill.carpentry": [
+   "Craft items. Crafting on a Carpentry Table and unlocking its furniture gives Carpentry experience."
+  ],
+  "skill.runecrafting": [
+   "Fuse runes at the Runic Pedestal in the Wizard Tower, and kill Runic mobs or bosses."
+  ],
+  "skill.social": [
+   "Visit other islands and have players visit yours. Time spent together gives Social experience."
+  ],
+  "skill.hunting": [
+   "Catch creatures with traps, nets, lassos and Black Holes, and fuse shards. New shards give Hunting experience."
+  ]
+ }
+}

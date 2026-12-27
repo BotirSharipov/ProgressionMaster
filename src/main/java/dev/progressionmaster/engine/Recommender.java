@@ -1,6 +1,7 @@
 package dev.progressionmaster.engine;
 
 import dev.progressionmaster.calendar.EventClock;
+import dev.progressionmaster.data.Advice;
 import dev.progressionmaster.data.Category;
 import dev.progressionmaster.data.Objective;
 import dev.progressionmaster.data.Requirement;
@@ -35,6 +36,8 @@ public final class Recommender {
 	private final Costs costs;
 	private final Map<String, Integer> waiting = new HashMap<>();
 	private final Map<String, Set<Double>> goalTargets;
+	/** Objectives that open a way to earn coins, with its name. */
+	private final Map<String, String> money = new HashMap<>();
 
 	public Recommender(Progress progress, ProfileData profile, Costs costs) {
 		this.progress = progress;
@@ -46,6 +49,20 @@ public final class Recommender {
 			}
 		}
 		goalTargets = goals(progress, profile);
+		for (Advice.Money m : progress.data().advice().money()) {
+			if (m.market() && !profile.mode.market()) {
+				continue;
+			}
+			for (Requirement r : m.req()) {
+				if (r.obj() != null) {
+					for (Roadmap.Step s : Roadmap.to(progress, r.obj(), r.at())) {
+						if (s.objective() != null && !s.done()) {
+							money.putIfAbsent(s.objective().id(), m.name());
+						}
+					}
+				}
+			}
+		}
 	}
 
 	private void count(Requirement r) {
@@ -80,7 +97,7 @@ public final class Recommender {
 					|| o.type() == Objective.Type.DERIVED && s.known()) {
 				continue;
 			}
-			if (focus == Focus.GOALS && !goalTargets.containsKey(o.id())) {
+			if (focus == Focus.GOALS && !goalTargets.containsKey(o.id()) || focus == Focus.MONEY && !money.containsKey(o.id())) {
 				continue;
 			}
 			all.add(score(s, focus, weights));
@@ -115,7 +132,21 @@ public final class Recommender {
 		return out;
 	}
 
-	private Recommendation score(Status s, Focus f, Weights w) {
+	/** Locked, unsynchronised or waiting objectives closest to opening, with the reason in their status. */
+	public List<Status> waiting(Focus focus, int limit) {
+		List<Status> out = new ArrayList<>();
+		for (Status s : progress.all()) {
+			Objective o = s.objective();
+			Eligibility e = Eligibility.of(s);
+			if ((e == Eligibility.LOCKED || e == Eligibility.EVENT) && !o.optional() && (focus.only().isEmpty() || focus.only().contains(o.category()))) {
+				out.add(s);
+			}
+		}
+		out.sort(Comparator.comparingInt((Status s) -> s.blockers().size()).thenComparing(s -> -waiting.getOrDefault(s.objective().id(), 0)).thenComparing(s -> -s.objective().totalXp()).thenComparing(s -> s.objective().id()));
+		return List.copyOf(out.subList(0, Math.min(limit, out.size())));
+	}
+
+	Recommendation score(Status s, Focus f, Weights w) {
 		Objective o = s.objective();
 		int tier = targetTier(s);
 		Tier t = o.tiers().get(tier);
@@ -127,7 +158,10 @@ public final class Recommender {
 		Double hours = hours(s, t.at());
 		int unlocks = waiting.getOrDefault(o.id(), 0);
 		int stats = stats(o, s.reached(), tier);
-		Boolean affordable = profile.budget < 0 || !cost.complete() ? null : cost.coins() <= profile.budget;
+		double budget = profile.spendable();
+		// A lower bound above the budget settles it even when the exact price is unknown.
+		Boolean affordable = budget < 0 ? null : cost.coins() > budget ? Boolean.FALSE : cost.complete() ? Boolean.TRUE : null;
+		List<String> missing = cost == Estimate.UNKNOWN ? null : Costs.shortOf(cost, profile);
 
 		List<Recommendation.Part> parts = new ArrayList<>();
 		// XP: 100 is a full level. The logarithm keeps one large reward from hiding everything else.
@@ -136,8 +170,16 @@ public final class Recommender {
 
 		double costValue;
 		String costWhy;
-		if (cost.complete()) {
-			costValue = affordable != null && !affordable ? 0.05 : 1 / (1 + cost.coins() / 2_000_000);
+		if (missing != null && !missing.isEmpty()) {
+			costValue = 0.1;
+			costWhy = "Still missing " + String.join(", ", missing);
+		} else if (missing != null && !cost.other().isEmpty() && cost.unpriced().isEmpty()) {
+			costValue = 0.7;
+			costWhy = "You have the " + String.join(", ", cost.other());
+		} else if (cost.complete()) {
+			// In the cheapest mode the price is judged against the XP it buys.
+			double coins = f == Focus.CHEAP_XP ? cost.coins() * 10 / Math.max(1, xp) : cost.coins();
+			costValue = affordable != null && !affordable ? 0.05 : 1 / (1 + coins / 2_000_000);
 			costWhy = cost.coins() == 0 ? "Costs nothing" : "About " + Fmt.compact(cost.coins()) + " coins" + (affordable != null && !affordable ? ", above your budget" : "");
 		} else {
 			costValue = cost.partial() ? Math.min(UNKNOWN, 1 / (1 + cost.coins() / 2_000_000)) : UNKNOWN;
@@ -148,7 +190,7 @@ public final class Recommender {
 		double closeValue;
 		String closeWhy;
 		if (hours != null) {
-			closeValue = 1 / (1 + hours / 2);
+			closeValue = 1 / (1 + (f == Focus.FAST_XP ? hours * 10 / Math.max(1, xp) : hours) / 2);
 			closeWhy = "About " + Fmt.duration(hours) + " at your recorded pace";
 		} else {
 			// Without a recorded pace, distance is the only honest hint about time.
@@ -162,6 +204,9 @@ public final class Recommender {
 		if (goalTargets.containsKey(o.id())) {
 			unlockValue = 1;
 			unlockWhy = "Part of your goals";
+		} else if (f == Focus.MONEY && money.containsKey(o.id())) {
+			unlockValue = 1;
+			unlockWhy = "Leads to " + money.get(o.id());
 		} else if (o.event() != null) {
 			EventClock.Window e = progress.events().get(o.event());
 			if (e != null && e.active()) {
@@ -181,7 +226,17 @@ public final class Recommender {
 		if (s.tracked() != null && s.tracked().stale(System.currentTimeMillis())) {
 			score *= 0.95;
 		}
-		return new Recommendation(s, t.at(), tier, score, scaled, cost, hours, unlocks, affordable);
+		List<String> benefits = new ArrayList<>();
+		if (xp > 0) {
+			benefits.add("+" + xp + " SkyBlock XP");
+		}
+		if (t.rewards() != null) {
+			t.rewards().stream().filter(r -> !r.isBlank() && !r.contains("SkyBlock XP")).limit(3).forEach(benefits::add);
+		}
+		if (unlocks > 0) {
+			benefits.add("Opens " + unlocks + (unlocks == 1 ? " objective" : " objectives"));
+		}
+		return new Recommendation(s, t.at(), tier, score, scaled, cost, hours, unlocks, affordable, missing, List.copyOf(benefits));
 	}
 
 	private static void part(List<Recommendation.Part> out, String name, double value, double weight, String why) {

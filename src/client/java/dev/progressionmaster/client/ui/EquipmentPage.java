@@ -6,6 +6,7 @@ import dev.progressionmaster.data.Dataset;
 import dev.progressionmaster.data.ItemInfo;
 import dev.progressionmaster.engine.GearAdvisor;
 import dev.progressionmaster.engine.Status;
+import dev.progressionmaster.profile.OwnedItem;
 import dev.progressionmaster.util.Fmt;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ final class EquipmentPage implements Page {
 			key = now;
 			slots = new GearAdvisor(v.progress, v.profile, v.costs).advise(activity);
 		}
-		y = ui.wrap("Ranked by published base stats (" + String.join(", ", activity.stats().stream().sorted().map(Words::stat).toList()) + "). Abilities, set bonuses, enchantments and reforges are not included.", x + 1, y, w - 2, Theme.FAINT) + 3;
+		y = ui.wrap("Ranked by published base stats (" + String.join(", ", activity.stats().stream().sorted().map(Words::stat).toList()) + "). Abilities, set bonuses and enchantments are not part of these numbers.", x + 1, y, w - 2, Theme.FAINT) + 3;
 		if (v.profile.storage.isEmpty()) {
 			y = ui.wrap("None of your items have been seen yet. Open your equipment, wardrobe, ender chest and backpacks on SkyBlock.", x + 1, y, w - 2, Theme.WARN) + 3;
 		}
@@ -83,6 +84,9 @@ final class EquipmentPage implements Page {
 		String have = s.owned() != null ? "You have " + s.owned().name() : s.seen() ? "None seen in the places you opened" : "Not synced";
 		ui.textRight(ui.fit(have, w - 70), x + w - 2, y + 3, Theme.MUTED);
 		y += 15;
+		if (s.improvement() != null) {
+			y = improvement(v, s, x, y, w);
+		}
 		for (GearAdvisor.Option o : s.next()) {
 			y = option(v, o, s, x, y, w);
 		}
@@ -90,6 +94,47 @@ final class EquipmentPage implements Page {
 			y = option(v, s.goal(), s, x, y, w);
 		}
 		return y + 5;
+	}
+
+	/** What the owned item has, what is missing, and whether to upgrade or replace it. */
+	private int improvement(View v, GearAdvisor.Slot s, int x, int y, int w) {
+		Ui ui = screen.ui;
+		GearAdvisor.Improvement m = s.improvement();
+		OwnedItem i = m.item();
+		int start = y;
+		y += 5;
+		if (i != null) {
+			List<String> have = new ArrayList<>();
+			have.add(i.reforge() == null ? "no reforge" : i.reforge().replace('_', ' ') + " reforge");
+			if (i.stars() > 0) {
+				have.add(i.stars() + (i.stars() == 1 ? " star" : " stars"));
+			}
+			if (i.potato() > 0) {
+				have.add(i.potato() + " potato books");
+			}
+			if (i.recomb()) {
+				have.add("recombobulated");
+			}
+			have.add(i.enchants().size() + " enchantments");
+			if (i.gems() > 0) {
+				have.add(i.gems() + " gemstones");
+			}
+			ui.text(ui.fit("Yours: " + String.join(", ", have) + ". Base score " + Fmt.whole(s.ownedScore()) + ", upgrades add " + Fmt.whole(m.extra()), w - 16), x + 9, y, Theme.MUTED);
+			y += 12;
+		}
+		for (GearAdvisor.Upgrade u : m.upgrades().subList(0, Math.min(5, m.upgrades().size()))) {
+			String cost = Words.cost(u.cost());
+			int cw = ui.font.width(cost);
+			ui.textRight(cost, x + w - 8, y, Theme.FAINT);
+			ui.text(ui.fit("- " + u.name() + (u.gain() > 0 ? "  +" + Fmt.whole(u.gain()) : ""), w - cw - 26), x + 9, y, u.gain() > 0 ? Theme.TEXT : Theme.MUTED);
+			if (ui.hover(x + 4, y - 1, w - 8, 11)) {
+				ui.tooltip(u.detail() + (u.exact() ? "" : ". The effect is not a published number, so it does not affect the order."));
+			}
+			y += 11;
+		}
+		y = ui.wrap(m.verdict(), x + 9, y + 1, w - 18, Theme.ACCENT) + 3;
+		ui.frame(x, start, w, y - start, Theme.LINE);
+		return y + 3;
 	}
 
 	private int option(View v, GearAdvisor.Option o, GearAdvisor.Slot s, int x, int y, int w) {
@@ -104,7 +149,8 @@ final class EquipmentPage implements Page {
 			int cw = ui.font.width(cost);
 			ui.text(ui.fit(i.name(), w - cw - 40), x + 26, y + 3, i.rarity() == null ? Theme.TEXT : Theme.rarity(i.rarity()));
 			ui.textRight(cost, x + w - 6, y + 3, Theme.MUTED);
-			String line = o.missing().isEmpty() ? stats(i, 3) : (o.usable() ? "Check: " : "Needs ") + DetailPanel.join(d, o.missing());
+			double gain = o.score() - s.ownedScore();
+			String line = o.missing().isEmpty() ? (s.owned() == null ? "" : "+" + Fmt.whole(gain) + " over yours: ") + stats(i, 3) : (o.usable() ? "Check: " : "Needs ") + DetailPanel.join(d, o.missing());
 			ui.text(ui.fit(line, w - 34), x + 26, y + 13, o.missing().isEmpty() ? Theme.FAINT : o.usable() ? Theme.WARN : Theme.BAD);
 			if (hovered) {
 				List<Component> tip = new ArrayList<>();
@@ -117,6 +163,14 @@ final class EquipmentPage implements Page {
 				if (i.recipe() != null) {
 					tip.add(Component.literal(i.recipe().verb()).withColor(Theme.MUTED));
 					i.recipe().inputs().stream().limit(6).forEach(m -> tip.add(Component.literal("  " + Words.amount(m, d.itemName(m.id()))).withColor(Theme.FAINT)));
+				}
+				if (s.owned() != null) {
+					for (String k : activity.stats().stream().sorted().toList()) {
+						double diff = i.stat(k) - s.owned().stat(k);
+						if (diff != 0) {
+							tip.add(Component.literal((diff > 0 ? "+" : "") + Fmt.whole(diff) + " " + Words.stat(k) + " compared to " + s.owned().name()).withColor(diff > 0 ? Theme.DONE : Theme.BAD));
+						}
+					}
 				}
 				tip.add(Component.literal("Click to open the wiki page").withColor(Theme.FAINT));
 				ui.tooltip(tip);

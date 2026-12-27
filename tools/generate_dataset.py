@@ -20,7 +20,7 @@ SCHEMA = 2
 WIKI = "https://hypixelskyblock.minecraft.wiki/w/"
 clean = wikitext.clean
 ROMAN = {}
-for n in range(1, 101):
+for n in range(1, 400):
     s, v = "", n
     for a, b in ((100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
         while v >= a:
@@ -284,7 +284,8 @@ add("fairy_souls", "Fairy Souls", "quests", "Collectibles", "counter", task=t, l
 t = task("accessory_bag", "Accessory Bag", "Core", cap("Accessory Bag"), note="1 SkyBlock XP per Accessory Power. Recombobulated accessories count as one rarity higher, which these objectives do not include.")
 up = {k: [v] if isinstance(v, str) else v for k, v in C["misc"]["talisman_upgrades"].items()}
 ignored = set(C["misc"]["ignored_talisman"])
-acc = {i: v for i, v in hyp.items() if v.get("category") == "ACCESSORY" and i not in ignored and v.get("origin") != "RIFT" and v.get("tier") in AP}
+acc = {i: v for i, v in hyp.items() if v.get("category") == "ACCESSORY" and i not in ignored and v.get("origin") != "RIFT" and v.get("tier", "COMMON") in AP}
+for v in acc.values(): v.setdefault("tier", "COMMON")  # Hypixel leaves the rarity out when it is common
 group = {i: i for i in acc}
 
 
@@ -592,6 +593,21 @@ BAREA = {"farming_1": "area.the_barn", "combat_1": "area.spiders_den", "combat_3
 BEV = {"spooky_festival": "spooky_festival", "jerry": "season_of_jerry", "mythological_creatures": "mythological_ritual", "fishing_festival": "fishing_festival"}
 btiers = 0
 BMOBS = {}
+BTIERS = {k: [int(x) for x in re.findall(r"\d+", v)] for k, v in re.findall(r'\["([^"]+)"\] = \{([^}]*)\}', page("Module:BestiaryTiers"))}
+
+
+def bestiary_names(node):
+    if "mobs" in node: return [plain(m["name"]) for m in node["mobs"]]
+    return [n for v in node.values() if isinstance(v, dict) for n in bestiary_names(v)]
+
+
+BENTRY = {}
+_names = sorted({n for k, v in B.items() if k not in ("brackets", "bracketSets") for n in bestiary_names(v)})
+BPAGES = {k: v["text"] for k, v in wikifetch.pages(_names).items() if v}
+for _n, _t in BPAGES.items():
+    for _e in re.findall(r"\{\{Bestiary Entry([^{}]*)", _t):
+        _p = dict((a.strip(), b.strip()) for a, b in (x.split("=", 1) for x in _e.split("|") if "=" in x))
+        if _p.get("max_tier", "").isdigit() and _p.get("bracket") in BTIERS: BENTRY.setdefault(_p.get("name", _n), (_p["bracket"], int(_p["max_tier"]), _p.get("section", "")))
 
 
 def bestiary(key, node, parent=None):
@@ -606,6 +622,9 @@ def bestiary(key, node, parent=None):
         name = plain(m["name"])
         if not br: warn(f"bestiary bracket missing: {name}"); continue
         steps = [n for n in br if n < m["cap"]] + [m["cap"]]
+        entry = BENTRY.get(name)
+        # Creatures that can be hunted use brackets of their own with ten tiers up to the same number of kills.
+        if entry and entry[0].startswith("Hunting") and BTIERS[entry[0]][:entry[1]][-1] == m["cap"]: steps = BTIERS[entry[0]][:entry[1]]
         btiers += len(steps)
         base = f"bestiary.{slug(parent + '_' + key if parent else key)}.{slug(name)}"
         while any(o["id"] == base for o in objectives[-400:]): base += "_2"
@@ -651,10 +670,24 @@ t = task("hotm", "Heart of the Mountain", "Skill Related", 1175)
 rs = [r for r in pick("Mining", "Heart of the Mountain") if r[3].startswith("Tier")]
 add("mining.hotm", "Heart of the Mountain", "mining", "Heart of the Mountain", "level", [T(n, x) for n, x in enumerate(xps(rs), 1)], t, curve=cum(lv["HOTM"]), icon="minecraft:redstone_block", unit="tier",
     wiki="Heart of the Mountain", scope="player", req=[R("area.dwarven_mines")] if "area.dwarven_mines" in AREA_REQ else None, src="neu", desc="Earn HotM experience, mostly from commissions.", exclude=["stranded"])
+
+
+def powder_tiers(per, top, factor):
+    """1 XP per `per` up to 600,000, then the shrinking tail from NotEnoughUpdates (SkillRelatedTaskLevel). Reaches the published caps exactly."""
+    out, c = [T(per * n, 1) for n in range(1, 600000 // per + 1)], 1758267 / top
+    k = int(2 * factor)  # the curve starts with this much as soon as the limit is passed
+    out.append(T(600001, k)); k += 1
+    while True:
+        over = ((((k / factor + 3) ** 2 - 1) / 8) ** 2 - 9) / c
+        if 600000 + over > top: return out
+        out.append(T(int(600000 + over) + 1, 1)); k += 1
+
+
+TAIL = "Above 600,000 the XP per unit shrinks until {:,}. The curve comes from NotEnoughUpdates and adds up to the published cap."
 t = task("powder", "Powder", "Skill Related", 1942, menu=["Mithril Powder", "Gemstone Powder", "Glacite Powder"])
-for p, per, top in (("Mithril", 2400, 12_500_000), ("Gemstone", 2500, 20_000_000), ("Glacite", 2500, 20_000_000)):
-    add("mining.powder." + p.lower(), p + " Powder (lifetime)", "mining", "Powder", "counter", task=t, linear=[per, 600000 // per, 1], icon="minecraft:prismarine_crystals", unit="powder", wiki=p + " Powder", scope="player",
-        req=[R("mining.hotm", 1)], menu=[p + " Powder"], note=f"Tracks powder earned in total, not your current balance. Above 600,000 the XP per powder shrinks until {top:,}; the exact curve is not published, so read it from the in-game task menu.")
+for p, per, top, fac in (("Mithril", 2400, 12_500_000, 3.75), ("Gemstone", 2500, 20_000_000, 4.25), ("Glacite", 2500, 20_000_000, 4.25)):
+    add("mining.powder." + p.lower(), p + " Powder (lifetime)", "mining", "Powder", "counter", powder_tiers(per, top, fac), t, icon="minecraft:prismarine_crystals", unit="powder", wiki=p + " Powder", scope="player",
+        req=[R("mining.hotm", 1)], menu=[p + " Powder"], note="Tracks powder earned in total, not your current balance. " + TAIL.format(top))
 t = task("commission_milestones", "Commission Milestones", "Skill Related", 255)
 ct = [r for r in list(wikitext.tables(page("Commissions")))[1][1:]]
 add("mining.commissions", "Commission milestones", "mining", "Commissions", "counter", [T(int(num(clean(r[1]))), x, "Milestone " + clean(r[0]), [l.strip("* ") for l in clean(r[2]).split("\n") if "mining" not in l and not re.fullmatch(r"\*\+\d+", l.strip())])
@@ -760,17 +793,26 @@ add("foraging.hotf", "Heart of the Forest", "foraging", "Heart of the Forest", "
     scope="player", src="neu", req=[R("area.moonglade_marsh")], desc="Talk to Hina in Tangleburg's Path, then earn HotF experience from Tree Gifts and contests.", exclude=["stranded"])
 for p in ("Forest", "Desert"):
     t = task(p.lower() + "_whispers", p + " Whispers", "Skill Related", 620)
-    add("foraging.whispers." + p.lower(), p + " Whispers (lifetime)", "foraging", "Whispers", "counter", task=t, linear=[2400, 250, 1], icon="minecraft:echo_shard", unit="whispers", wiki=p + " Whispers", scope="player",
+    add("foraging.whispers." + p.lower(), p + " Whispers (lifetime)", "foraging", "Whispers", "counter", powder_tiers(2400, 12_500_000, 3.75), t, icon="minecraft:echo_shard", unit="whispers", wiki=p + " Whispers", scope="player",
         req=[R("foraging.hotf", 1)] + ([R("area.torrhus_canyon")] if p == "Desert" else []), menu=[p + " Whispers"], exclude=["stranded"],
-        note="Tracks whispers earned in total. Above 600,000 the XP shrinks until 12,500,000; the exact curve is not published, so read it from the in-game task menu.")
+        note="Tracks whispers earned in total. " + TAIL.format(12_500_000))
 t = task("cotf", "Center of the Forest", "Skill Related", cap("Foraging", "Center of the Forest"))
 add("foraging.cotf", "Center of the Forest", "foraging", "Heart of the Forest", "tiered", [T(n, x) for n, x in enumerate(xps(pick("Foraging", "Center of the Forest")), 1)], t, icon="minecraft:oak_log", unit="level", wiki="Heart of the Forest",
     scope="player", req=[R("foraging.hotf", 5)], status="unverified", note="The required Heart of the Forest tier is assumed to mirror Peak of the Mountain and still needs an in-game check.", exclude=["stranded"])
 t = task("tree_gifts", "Tree Gift Milestones", "Skill Related", cap("Foraging", "Tree Gift Milestones"))
 add("foraging.tree_gifts", "Tree Gift milestones", "foraging", "Galatea", "tiered", [T(n, 4) for n in range(1, 22)], t, icon="minecraft:chest", unit="milestones", wiki="Tree Gift", scope="player", req=[R("area.moonglade_marsh")], exclude=["stranded"])
-t = task("safari_milestones", "Safari Milestones", "Skill Related", cap("Foraging", "Safari Milestones"), note="Each milestone gives 1 to 10 XP. The split is not published, so only the in-game total is counted.")
-add("hunting.safari", "Safari milestones", "hunting", "Critter Safari", "tiered", [T(1, 0)], t, icon="minecraft:spyglass", unit="milestones", wiki="Safari", scope="player", req=[R("area.critter_safari")], status="unverified",
-    note="Open the in-game Ways to Level Up menu to sync the XP for this task.", exclude=["stranded"])
+t = task("safari_milestones", "Safari Milestones", "Skill Related", cap("Foraging", "Safari Milestones"))
+SAFARI = page("Andrea/UI")
+for b in ("Cavern", "Forest", "Haunted", "Icy"):
+    part = SAFARI[SAFARI.index(f"{{{{UI|{b} Biome"):]
+    part = part[:part.index("\n}}")]
+    ms = {}
+    for line in part.split("\n"):
+        m = re.search(r"Milestone ([IVX]+)[^\n]*?&b(\d+) SkyBlock XP.*?&6\\?/&e([\d.,]+k?)$", line)
+        if m: ms[ROMAN[m.group(1)]] = (int(float(m.group(3).replace(",", "").rstrip("k")) * (1000 if m.group(3).endswith("k") else 1)), int(m.group(2)))
+    if len(ms) != 10: warn(f"Safari {b}: {len(ms)} milestones found")
+    add("hunting.safari." + b.lower(), f"{b} Biome milestones", "hunting", "Critter Safari", "counter", [T(ms[n][0], ms[n][1], f"Milestone {next(k for k, v in ROMAN.items() if v == n)}") for n in sorted(ms)], t, icon="minecraft:spyglass", unit="critters",
+        wiki="Andrea", scope="player", req=[R("area.critter_safari")], menu=[b + " Biome Milestones"], how=[f"Catch critters in the {b} biome of the Critter Safari. Andrea at the entrance shows the progress."], exclude=["stranded"])
 tree("foraging.perk", "foraging", "Heart of the Forest", C["hotflayout"]["hotf"]["perks"], "foraging.hotf", "whispers")
 
 # Attributes and shards
@@ -1139,6 +1181,79 @@ for o in objectives:
         warn(f"icon missing: {o['id']} -> {o['icon']}"); o["icon"] = "minecraft:paper"
     if not o.get("icon"): o["icon"] = "minecraft:paper"
 
+# ---------------------------------------------------------------- item upgrades
+
+KEYS = {"speed": "walk_speed", "crit_chance": "critical_chance", "crit_damage": "critical_damage", "bonus_attack_speed": "attack_speed", "ability_damage": "ability_damage_percent", "trophy_chance": "trophy_fish_chance"}
+upgrades = {"reforges": [], "gems": {}, "enchants": {}, "exclusive": [], "maxEnchant": {}}
+SHORT = ("RUBY", "AMETHYST", "SAPPHIRE", "JASPER", "JADE", "TOPAZ", "AMBER", "AQUAMARINE", "CITRINE", "PERIDOT", "ONYX", "OPAL")
+for src_, key_ in (("reforges", None), ("reforgestones", "internalName")):
+    for r in load(f"neu/constants/{src_}.json").values():
+        ty = r.get("itemTypes")
+        if not isinstance(ty, str) or not r.get("reforgeStats"): continue
+        st = {q: {KEYS.get(k, k): v for k, v in m.items() if isinstance(v, (int, float)) and v} for q, m in r["reforgeStats"].items() if isinstance(m, dict)}
+        cost = r.get("reforgeCosts")
+        upgrades["reforges"].append({k: v for k, v in {"id": slug(r["reforgeName"]), "name": r["reforgeName"], "types": ty.split("/"), "stats": st, "stone": r.get(key_) if key_ else None, "stoneName": nm(r[key_]) if key_ else None, "cost": cost if isinstance(cost, dict) else None,
+                                                       "ability": isinstance(r.get("reforgeAbility"), (str, dict)) or None}.items() if v})
+for k, g in load("neu/constants/gemstones.json")["gemstoneTypes"].items():
+    if g.get("stats", {}).get("FINE"): upgrades["gems"][k] = {"stat": slug(g["statName"]), "fine": g["stats"]["FINE"]}
+en = load("neu/constants/enchants.json")
+known = {re.sub(r"_\d+$", "", i[len("ENCHANTMENT_"):]).lower(): 0 for i in prices_seen if i.startswith("ENCHANTMENT_")}
+for i in prices_seen:
+    m = re.fullmatch(r"ENCHANTMENT_(.+)_(\d+)", i)
+    if m: known[m.group(1).lower()] = max(known.get(m.group(1).lower(), 0), int(m.group(2)))
+for cat_, l in en["enchants"].items(): upgrades["enchants"][cat_] = sorted({e.lower() for e in l if e.lower() in known})
+upgrades["maxEnchant"] = {k: v for k, v in sorted(known.items()) if any(k in l for l in upgrades["enchants"].values())}
+book, stars_ = re.sub(r"\s+", " ", page("Hot Potato Book")), re.sub(r"\s+", " ", page("Upgrade Star"))
+for text_, need in ((book, "{{Stat|hp|+4}}<br>{{Stat|def|+2}}"), (book, "{{Stat|str}} | {{Red|+2}}"), (book, "{{Stat|dmg}} | {{Red|+2}}"), (stars_, "{{Green|+2%}} stat boost"), (stars_, "{{Green|+10%}} stat boost")):
+    if need not in text_: warn("item upgrade facts changed on the wiki: " + need)
+upgrades["bookWeapon"], upgrades["bookArmor"] = {"damage": 2, "strength": 2}, {"health": 4, "defense": 2}
+upgrades["star"], upgrades["starDungeon"] = 0.02, 0.1
+upgrades["exclusive"] = [[e.lower() for e in p_] for p_ in en["enchant_pools"]]
+
+# ---------------------------------------------------------------- how to get it
+
+VERBS = re.compile(r"\b(obtain|found|spawn|drop(?:s|ped)?\b|bought|purchas|reward|craft|forg(?:e|ed|ing)\b|fished|catch|caught|unlock|breaking|killing|slaying|defeating|mined|summon|trad(?:e|ing)\b|fusing|harvested|reaching|completing|claimed|accessed|located|given|can be given|sold by|chopp)", re.I)
+JUNK = re.compile(r"\{\||\$|\|\||==|\[\[|\}\}|File:|Infobox|\bRow\b|  |^[a-z]|http|\bupcoming\b|\bremoved\b|\bformerly\b|previously|was added|Raffle of the Century|See the |\( ?\)|\bby the wiki\b|&|^\W")
+
+
+def prose(text, limit):
+    out = []
+    for line in clean(text).split("\n"):
+        line = line.strip("*#: ").strip()
+        if line.startswith(("!", "|", "=", "{")): continue
+        for q in re.split(r"(?<=[.!]) (?=[A-Z])", line):
+            if 25 <= len(q) <= 260 and q.endswith((".", "!")) and VERBS.search(q) and not JUNK.search(q) and q not in out: out.append(q)
+    return out[:limit]
+
+
+def wiki_how(title, limit=3):
+    """Sentences of the wiki page that say how something is obtained, from its own section when there is one."""
+    v = HOWPAGES.get(title)
+    if not v: return []
+    t_ = re.sub(r"<!--.*?-->", "", v["text"], flags=re.S)
+    parts = re.split(r"^(==[^=\n]+==)\s*$", t_, flags=re.M)
+    lead, found = prose(re.sub(r"\{\{(?:Infobox|Vanilla)[\s\S]*?\n\}\}", "", parts[0]), 2), []
+    for h, body in zip(parts[1::2], parts[2::2]):
+        if re.search(r"Obtain|Spawn|Location|Acqui|Unlock|Source|Summon|Collection", h): found += prose(body, limit)
+    return list(dict.fromkeys(found or lead))[:limit]
+
+
+CURATED_HOW = json.loads((ROOT / "tools/curated/how.json").read_text(encoding="utf8"))
+HOWPAGES = wikifetch.pages(sorted({w_ for o in objectives if not o.get("how") for w_ in (o.get("wiki"), o["name"], *([o["name"] + " Pet"] if o["cat"] == "pets" else [])) if w_}))
+shared = collections.Counter(o.get("wiki") for o in objectives)
+howsrc = collections.Counter()
+for o in objectives:
+    if o.get("how"): howsrc["own"] += 1; continue
+    got = next((h for pre, h in sorted(CURATED_HOW["how"].items(), key=lambda e: -len(e[0])) if o["id"] == pre or o["id"].startswith(pre.rstrip(".") + ".")), None)
+    lines_ = []
+    if got: lines_ += [l.replace("{name}", o["name"]) for l in got]
+    elif o["cat"] == "pets": lines_ += wiki_how(o["name"] + " Pet") or wiki_how(o["name"])
+    elif o.get("wiki") and shared[o["wiki"]] <= 3: lines_ += wiki_how(o["wiki"])
+    elif HOWPAGES.get(o["name"]): lines_ += wiki_how(o["name"])
+    if lines_: o["how"] = lines_; howsrc["curated" if got else "wiki"] += 1
+    else: howsrc["none"] += 1
+print("instructions", dict(howsrc))
+
 # ---------------------------------------------------------------- SkyBlock Guide stages
 
 index = {}
@@ -1155,6 +1270,40 @@ stage_text = page("SkyBlock Guide")
 desc = {clean(r[0]): clean(r[1]).split("\n") for r in next(wikitext.tables(stage_text))[1:]}
 
 
+byid = {o["id"]: o for o in objectives}
+ALIAS = json.loads((ROOT / "tools/curated/guide_alias.json").read_text(encoding="utf8"))
+PREFIX = {"Complete Golemforge": "golemforge", "Complete Deep Caverns": "deep_caverns", "Complete Fishing Outpost": "fishing_outpost"}
+
+
+def whole(oid):
+    """Every tier of an objective."""
+    o = byid.get(oid)
+    return [[oid, o["tiers"][-1]["at"] if o.get("tiers") else o["linear"][0] * o["linear"][1]]] if o else []
+
+
+def special(kind, title, text):
+    """Entries that name their target in the title or cover several objectives. -> list of [objective, value]"""
+    m = RN.match(title)
+    base, n = (m.group(1).strip(), ROMAN.get(m.group(2)) or (int(m.group(2)) if m.group(2).isdigit() else None)) if m else (title, None)
+
+    def tier(oid, k):
+        t_ = byid.get(oid, {}).get("tiers") or []
+        return [[oid, t_[k - 1]["at"]]] if k and k <= len(t_) else []
+    for pre, area in PREFIX.items():
+        if kind.startswith(pre + " Chapter") and n: return whole(f"chapter.{area}.{n}")
+    if kind == "Slayer Level Up" and base.split()[0] in [k.title() for k in ("zombie", "spider", "wolf", "enderman", "blaze", "vampire")]: return tier("slayer." + base.split()[0].lower(), n)
+    if kind == "Defeat Slayers": return next((tier(o["id"], n) for o in objectives if o["id"].startswith("slayer.") and o["id"].endswith(".boss") and slug(o["name"]) == slug(base)), [])
+    if kind.endswith("Essence Shop") and n: return next((tier(o["id"], n) for o in objectives if o["id"].startswith("essence.") and slug(o["name"]) == slug(base)), [])
+    if kind == "Timecharms": return [r for o in objectives if o["id"].startswith("rift.timecharm.") for r in whole(o["id"])]
+    if kind == "Rift Guide": return [r for o in objectives if o.get("task") == "rift_guide" for r in whole(o["id"])]
+    if kind == "Mythic Chocolate Rabbits": return whole("event.mythic_rabbits")
+    if kind == "Bank Upgrades": return next(([["bank", t_["at"]]] for t_ in byid["bank"]["tiers"] if slug(t_.get("label") or "").startswith(slug(base.replace("Bank Account", "").strip()))), [])
+    if kind == "Personal Bank Upgrades": return tier("bank.personal", n)
+    if kind == "Defeat Kuudra": return tier("kuudra.tiers", 5) if "Infernal" in title else []
+    if kind.startswith("Anita") and not m: return []
+    return []
+
+
 def resolve(kind, text, title):
     """-> (objective, tier number) for one guide bullet."""
     m = RN.match(text)
@@ -1162,10 +1311,15 @@ def resolve(kind, text, title):
     s, sb = slug(text), slug(base)
     if kind == "Skill Level Up": return idx["skill"].get(sb), n
     if kind == "Slayer Level Up": return idx["slayer"].get(sb), n
+    if kind.startswith("Museum") and text in ALIAS["museum"]: s = slug(ALIAS["museum"][text])
+    if kind == "Accessory Bag" and text in ALIAS["accessory"]: s = slug(ALIAS["accessory"][text])
     if kind.startswith("Museum"): return idx["museum"].get(s) or museum_alias.get(s), 1
     if kind == "Accessory Bag": return accidx.get(s) or accidx.get(sb + "_" + str(n)) or accidx.get(sb) or (None, None)
-    if kind == "Pet Score": return idx["pet"].get(s) or idx["pet"].get(s + "_pet"), 1
-    if kind == "Collections": return idx["collection"].get(sb), n
+    if kind == "Pet Score": return idx["pet"].get(s) or idx["pet"].get(s + "_pet") or idx["pet"].get(re.sub("_pet$", "", s)), 1
+    if kind == "Collections": return idx["collection"].get(sb) or idx["collection"].get(sb.replace("_wood", "_log")), n
+    if kind == "Bank Upgrades": return next(((byid["bank"], k) for k, t_ in enumerate(byid["bank"]["tiers"], 1) if slug(t_.get("label") or "").startswith(sb)), (None, None))
+    if kind == "Complete Dungeons" and n: return (byid["dungeon.master"], n) if "Master" in text else (byid["dungeon.floors"], n + 1)
+    if kind.startswith("Anita") and n: return byid["farming.anita.level_cap" if "Level Cap" in text else "farming.anita.drops"], n
     if kind in ("Craft Minions", "Minions"): return idx["minion"].get(sb), n
     if kind.endswith("Essence Shop"): return idx["essence"].get(sb), n
     if kind == "Boss Collections": return idx["boss"].get(sb), n
@@ -1187,7 +1341,6 @@ def resolve(kind, text, title):
     return None, None
 
 
-byid = {o["id"]: o for o in objectives}
 SINGLE = {"Heart of the Mountain": "mining.hotm", "Peak of the Mountain": "mining.potm", "Catacombs Level Up": "dungeon.catacombs", "Commission Milestones": "mining.commissions"}
 for s in ("Starter", "Amateur", "Intermediate", "Skilled", "Expert", "Professional", "Master"):
     ents = []
@@ -1205,7 +1358,9 @@ for s in ("Starter", "Amateur", "Intermediate", "Skilled", "Expert", "Profession
                     refs.append([o["id"], at]); resolved += 1
                 else:
                     texts.append(b); unresolved[kind] += 1
-            if not bullets:
+            fixed = [] if bullets else special(kind, title, clean(body))
+            if fixed: refs += fixed; resolved += 1
+            if not bullets and not fixed:
                 m = RN.match(title)
                 oid = SINGLE.get(kind)
                 n = (ROMAN.get(m.group(2)) or (int(m.group(2)) if m.group(2).isdigit() else None)) if m else None
@@ -1266,7 +1421,7 @@ sources = [
     {"id": "skyshards", "name": "SkyShards", "url": sm["source"], "retrieved": today, "version": sm["commit"], "categories": ["attribute shards", "fusion recipes"], "license": "MIT", "attribution": "Campion", "verification": "community, validated"},
 ]
 adv = json.loads((ROOT / "tools/curated/advice.json").read_text(encoding="utf8"))
-apages = {a["page"] for k in ("advice", "money", "gear") for a in adv[k]}
+apages = {"Hot Potato Book", "Upgrade Star"} | {a["page"] for k in ("advice", "money", "gear") for a in adv[k]} | set(CURATED_HOW["pages"])
 for p_, v in wikifetch.pages(sorted(apages)).items():
     if not v: errors.append("advice cites a missing page: " + p_)
 for a in adv["advice"]:
@@ -1322,6 +1477,7 @@ write("recurring.json", daily)
 for name in ("events", "advice"):
     write(name + ".json", json.loads((ROOT / "tools" / "curated" / f"{name}.json").read_text(encoding="utf8")))
 b = (SHARDS / "recipes.txt").read_bytes(); (OUT / "shard_recipes.txt").write_bytes(b); files["shard_recipes.txt"] = hashlib.sha256(b).hexdigest()
+write("upgrades.json", upgrades)
 write("api_map.json", {k: ([{a: b for a, b in r.items() if a != "evidence"} for r in v] if k == "rules" else [x[:2] for x in v] if k != "readers" else v) for k, v in APIMAP.items() if k != "readers"})
 write("shards.json", [{k: s[k] for k in ("id", "name", "internalId", "rarity", "category", "families", "fuseAmount")} for s in shards])
 levels = {"features": [], "note": "100 SkyBlock XP is one level"}

@@ -19,6 +19,7 @@ import dev.progressionmaster.profile.GameMode;
 import dev.progressionmaster.profile.Goal;
 import dev.progressionmaster.profile.Milestone;
 import dev.progressionmaster.profile.Origin;
+import dev.progressionmaster.profile.OwnedItem;
 import dev.progressionmaster.profile.ProfileData;
 import dev.progressionmaster.profile.ProfileContext;
 import dev.progressionmaster.profile.ProfileManager;
@@ -124,6 +125,9 @@ public final class App implements AutoCloseable {
 		for (String e : List.of("WITHER", "SPIDER", "UNDEAD", "DRAGON", "GOLD", "DIAMOND", "ICE", "CRIMSON", "FOREST", "FOSSIL", "SAFARI")) {
 			wanted.add("ESSENCE_" + e);
 		}
+		data.upgrades().maxEnchant().forEach((e, n) -> wanted.add("ENCHANTMENT_" + e.toUpperCase(java.util.Locale.ROOT) + "_" + n));
+		data.upgrades().reforges().stream().filter(r -> r.stone() != null).forEach(r -> wanted.add(r.stone()));
+		wanted.addAll(List.of("HOT_POTATO_BOOK", "FUMING_POTATO_BOOK", "RECOMBOBULATOR_3000", "FIRST_MASTER_STAR", "SECOND_MASTER_STAR", "THIRD_MASTER_STAR", "FOURTH_MASTER_STAR", "FIFTH_MASTER_STAR"));
 		prices = new PriceService(wanted, dir.resolve("prices.json"), saves, http::get);
 		prices.loadCache();
 		election = new ElectionService(http::get);
@@ -367,8 +371,8 @@ public final class App implements AutoCloseable {
 		apply(r, Origin.DISPLAY);
 	}
 
-	public void onItems(String place, Set<String> ids) {
-		if (config.trackItems && profiles.tracking() && tracker.items(profile(), place, ids, System.currentTimeMillis())) {
+	public void onItems(String place, List<OwnedItem> items) {
+		if (config.trackItems && profiles.tracking() && tracker.seen(profile(), place, items, System.currentTimeMillis())) {
 			edited();
 		}
 	}
@@ -465,6 +469,11 @@ public final class App implements AutoCloseable {
 
 	public void setBudget(double coins) {
 		profile().budget = coins;
+		edited();
+	}
+
+	public void setBudgetShare(double share) {
+		profile().budgetShare = share;
 		edited();
 	}
 
