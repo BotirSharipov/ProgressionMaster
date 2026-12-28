@@ -15,6 +15,7 @@ import dev.progressionmaster.data.DatasetException;
 import dev.progressionmaster.engine.Focus;
 import dev.progressionmaster.engine.Recommendation;
 import dev.progressionmaster.sync.MenuChecklist;
+import dev.progressionmaster.sync.PlayerLookup;
 import dev.progressionmaster.sync.SyncException;
 import dev.progressionmaster.sync.SyncReport;
 import java.util.List;
@@ -34,6 +35,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -94,6 +96,7 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
 			register(dispatcher, "progressionmaster");
 			register(dispatcher, "pm");
+			registerCheck(dispatcher);
 		});
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), new HudRenderer(app, watcher));
 		ProgressionMaster.LOGGER.info("Loaded {} objectives, dataset {} ({})", app.data.objectives().size(), app.data.manifest().version(), app.datasets.origin());
@@ -159,6 +162,25 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 		dispatcher.register(root);
 	}
 
+	/** Alone it shows the own progression on the profile being played, with a name that of another player. */
+	private static void registerCheck(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+		dispatcher.register(ClientCommands.literal("pcheck").executes(c -> {
+			app.checkOwn();
+			return page(PageId.PLAYERS);
+		}).then(ClientCommands.argument("username", StringArgumentType.word()).suggests((c, b) -> {
+			// Hypixel fills its tab list with made-up entries, whose names contain other characters.
+			var players = c.getSource().getClient().getConnection();
+			return SharedSuggestionProvider.suggest(players == null ? List.of() : players.getListedOnlinePlayers().stream().map(i -> i.getProfile().name()).filter(PlayerLookup::validName).toList(), b);
+		}).executes(c -> check(c, null)).then(ClientCommands.argument("profile_name", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(app.lookup.profiles(StringArgumentType.getString(c, "username")).stream().map(p -> p.name()), b))
+				.executes(c -> check(c, StringArgumentType.getString(c, "profile_name"))))));
+	}
+
+	private static int check(CommandContext<FabricClientCommandSource> c, @Nullable String profile) {
+		app.check(StringArgumentType.getString(c, "username"), profile, Minecraft.getInstance().getUser().getName());
+		return page(PageId.PLAYERS);
+	}
+
 	private static void say(CommandContext<FabricClientCommandSource> c, String s) {
 		c.getSource().sendFeedback(Component.literal(s));
 	}
@@ -220,7 +242,7 @@ public final class ProgressionMasterClient implements ClientModInitializer {
 
 	private static int help(CommandContext<FabricClientCommandSource> c) {
 		for (String s : new String[] {"/pm: open the dashboard", "/pm guide: SkyBlock Guide stages", "/pm next: what to do next", "/pm xp: SkyBlock XP by task", "/pm goals: your goals",
-				"/pm search <text>: find anything", "/pm daily: daily tasks and events", "/pm sync: import your profile, or see what is missing", "/pm sync status, /pm sync help", "/pm config: settings", "/pm hud: move the HUD",
+				"/pm search <text>: find anything", "/pm daily: daily tasks and events", "/pm sync: import your profile, or see what is missing", "/pm sync status, /pm sync help", "/pcheck: your progression, /pcheck <player> [profile]: someone else's", "/pm config: settings", "/pm hud: move the HUD",
 				"/pm debug: diagnostics without personal data", "/pm debug capture: save the next menu for a bug report"}) {
 			say(c, s);
 		}

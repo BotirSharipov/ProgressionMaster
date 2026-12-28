@@ -42,6 +42,14 @@ A field that is absent yields nothing. The one exception: some maps, such as kil
 
 Imports create no notifications about milestones, no session XP and no pace.
 
+### Looking up other players
+`/pcheck <player> [profile]` and the *Player check* page use the same backend and mapping.
+1. `PlayerLookup` asks Mojang's public name lookup (`api.mojang.com/users/profiles/minecraft/<name>`, no key) for the account id. Only the name is sent. Your own name skips this step.
+2. It fetches the profile list and then one profile: the named one, or the one that player has selected.
+3. The result becomes a separate `ProfileData` and `View`. It stays in memory, is never saved and never mixes with your own profiles. It cannot be edited.
+
+Results are reused for ten minutes, at most five lookups start per minute, and nothing repeats by itself. A player's API settings decide what is visible; hidden areas are named instead of being shown as zero.
+
 ### Mapping
 `docs/api_mapping.json` lists every rule with its path, status and the projects that read the same field. `docs/FEATURE_MATRIX.md` has the counts. "Corroborated" means two or more independent readers, "partial" one reader or a field that only proves a minimum.
 

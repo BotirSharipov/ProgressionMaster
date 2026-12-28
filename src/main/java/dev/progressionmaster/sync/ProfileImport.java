@@ -1,5 +1,6 @@
 package dev.progressionmaster.sync;
 
+import dev.progressionmaster.data.Dataset;
 import dev.progressionmaster.profile.Origin;
 import dev.progressionmaster.profile.ProfileData;
 import dev.progressionmaster.profile.ProfileManager;
@@ -12,6 +13,23 @@ import java.util.Set;
 /** Stores a finished import. Runs on the thread that owns the profile and creates no milestones or session progress. */
 public final class ProfileImport {
 	private ProfileImport() {
+	}
+
+	/** Profile of someone else, built from nothing but the answer. It is never stored. */
+	static ProfileData detached(Dataset data, ProfilePayload payload, ProgressionDataMapper.Result result, long now) {
+		ProfileData p = new ProfileData();
+		p.name = payload.profile().name();
+		p.profileId = payload.profile().id();
+		if (payload.profile().mode() != null) {
+			p.mode = payload.profile().mode();
+			p.modeConfirmed = true;
+		}
+		long at = Math.min(payload.fetchedAt(), now);
+		Tracker tracker = new Tracker(data);
+		tracker.apply(p, result.reading(), Origin.API, at);
+		tracker.gear(p, result.gear(), at);
+		p.sync = result.report();
+		return p;
 	}
 
 	public static SyncReport apply(ProfileManager profiles, Tracker tracker, ProfilePayload payload, ProgressionDataMapper.Result result, long now) {

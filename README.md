@@ -6,7 +6,7 @@ It reads your progress from the menus you open, compares it with over 2,900 sour
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.2 (Java 25).
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 and `ProgressionMaster-1.1.0+26.2.jar` into your `mods` folder.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 and `ProgressionMaster-1.2.0+26.2.jar` into your `mods` folder.
 3. Mod Menu is optional.
 
 ## First steps
@@ -37,8 +37,10 @@ Instead of opening every menu, the mod can import your profile from Hypixel's AP
 ## Commands
 `/pm` (or `/progressionmaster`) opens the dashboard. Also: `guide`, `next`, `xp`, `goals`, `search <text>`, `daily`, `sync`, `sync status`, `sync help`, `config`, `hud`, `debug`, `debug capture`, `help`.
 
+`/pcheck` opens your own progression on the profile you are playing. `/pcheck <player> [profile]` shows another player's, read-only; without a profile name it takes the one they have selected. This needs an import address, like the import.
+
 ## Privacy and rules
-Progress is stored in `config/progressionmaster` on your computer. There is no telemetry. The mod downloads public prices and the current mayor; both can be turned off. Nothing about you is sent, with one exception you control: if you set an import address and start an import, your Minecraft account id and profile id go to that address. `/pm debug capture` saves one menu for a bug report, without names, ids or coordinates, and never uploads it.
+Progress is stored in `config/progressionmaster` on your computer. There is no telemetry. The mod downloads public prices and the current mayor; both can be turned off. Nothing about you is sent, with one exception you control: if you set an import address and start an import, your Minecraft account id and profile id go to that address. Looking up a player sends their name to Mojang and their account id to that address; the result is not saved. `/pm debug capture` saves one menu for a bug report, without names, ids or coordinates, and never uploads it.
 
 ProgressionMaster is unofficial and not affiliated with Hypixel or Mojang. Hypixel lets you use modifications at your own risk; see the [allowed modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications).
 

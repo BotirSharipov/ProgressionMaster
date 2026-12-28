@@ -235,7 +235,7 @@ final class ObjectiveList {
 			int n = o.tiers().size();
 			ui.rail(rx - railW, y + 9, railW, 4, n, s.reached() >= n ? n : s.reached() + s.tierFraction(), s.state() == State.COMPLETED ? Theme.DONE : accent);
 		}
-		if (v.profile != null && screen.app.profile().pinned.contains(o.id())) {
+		if (!screen.foreign() && screen.app.profile().pinned.contains(o.id())) {
 			ui.pin(x + 1, y + 1, Theme.WARN);
 		}
 		if (hovered && !s.blockers().isEmpty()) {

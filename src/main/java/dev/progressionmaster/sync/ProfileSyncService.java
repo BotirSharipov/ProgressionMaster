@@ -165,7 +165,7 @@ public final class ProfileSyncService implements AutoCloseable {
 		return transport.get(URI.create(base + path));
 	}
 
-	private static ProfilePayload.Listed choose(List<ProfilePayload.Listed> all, @Nullable String name) throws SyncException {
+	static ProfilePayload.Listed choose(List<ProfilePayload.Listed> all, @Nullable String name) throws SyncException {
 		if (all.isEmpty()) {
 			throw new SyncException(SyncException.Code.NO_PROFILES, "Hypixel lists no SkyBlock profiles for this account.");
 		}
@@ -174,7 +174,7 @@ public final class ProfileSyncService implements AutoCloseable {
 			if (same.size() == 1) {
 				return same.getFirst();
 			}
-			throw new SyncException(SyncException.Code.NOT_FOUND, "Hypixel lists no profile called " + name + ".");
+			throw new SyncException(SyncException.Code.NOT_FOUND, "Hypixel lists no profile called " + name + ". It lists " + String.join(", ", all.stream().map(ProfilePayload.Listed::name).toList()) + ".");
 		}
 		return all.stream().filter(ProfilePayload.Listed::selected).findFirst().orElse(all.getFirst());
 	}

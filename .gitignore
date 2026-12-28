@@ -53,3 +53,5 @@ local.properties
 .netrc
 .npmrc
 .claude/settings.local.json
+# Cloudflare's local state, contains account details
+.wrangler/

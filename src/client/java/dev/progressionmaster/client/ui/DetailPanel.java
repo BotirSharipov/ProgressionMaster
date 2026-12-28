@@ -96,7 +96,7 @@ final class DetailPanel {
 					+ (t.stale(System.currentTimeMillis()) ? " This may be out of date." : ""), Theme.FAINT);
 		}
 
-		if (editing) {
+		if (editing && !screen.foreign()) {
 			editor(o, s);
 		}
 		if (o.description() != null) {
@@ -362,6 +362,14 @@ final class DetailPanel {
 	private void actions(Objective o, Status s, int px, int py, int pw) {
 		Ui ui = screen.ui;
 		ui.g.fill(px + 1, py, px + pw - 1, py + 1, Theme.LINE);
+		if (screen.foreign()) {
+			ui.text(ui.fit("Progress of " + screen.app.checking() + ", read-only", pw - 18), px + 9, py + 6, Theme.FAINT);
+			ui.button("act:mine", "Show my progress", px + 9, py + 19, pw - 18, 14, false, null, () -> {
+				screen.show(PageId.of(o.category()));
+				screen.select(o);
+			});
+			return;
+		}
 		var p = screen.app.profile();
 		int bw = (pw - 21) / 2;
 		int bx = px + 9;

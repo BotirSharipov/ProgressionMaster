@@ -27,6 +27,7 @@ import dev.progressionmaster.profile.Snapshot;
 import dev.progressionmaster.search.SearchIndex;
 import dev.progressionmaster.storage.JsonStore;
 import dev.progressionmaster.storage.SaveQueue;
+import dev.progressionmaster.sync.PlayerLookup;
 import dev.progressionmaster.sync.ProfileImport;
 import dev.progressionmaster.sync.ProfilePayload;
 import dev.progressionmaster.sync.ProfileSyncService;
@@ -71,6 +72,7 @@ public final class App implements AutoCloseable {
 	public final ElectionService election;
 	public final SearchIndex search;
 	public final ProfileSyncService sync;
+	public final PlayerLookup lookup;
 	private final Path diagnostics;
 	private final Tracker tracker;
 	private final MenuParser menus;
@@ -104,6 +106,12 @@ public final class App implements AutoCloseable {
 	private long lastSync;
 	private String lastRecognised = "none";
 	private long captureUntil;
+	private @Nullable String checking;
+	private @Nullable Checked checked;
+
+	/** Another player's progression, evaluated like the own one but read-only. */
+	public record Checked(PlayerLookup.Found found, View view) {
+	}
 
 	public App(Path configDir, Executor client, BiConsumer<String, String> notifier) throws DatasetException {
 		this.client = client;
@@ -121,6 +129,7 @@ public final class App implements AutoCloseable {
 		search = new SearchIndex(data);
 		HttpFetcher http = new HttpFetcher();
 		sync = new ProfileSyncService(data, http::exchange, client);
+		lookup = new PlayerLookup(data, http::exchange, client);
 		diagnostics = dir.resolve("diagnostics");
 		Set<String> wanted = new HashSet<>(data.items().keySet());
 		for (String e : List.of("WITHER", "SPIDER", "UNDEAD", "DRAGON", "GOLD", "DIAMOND", "ICE", "CRIMSON", "FOREST", "FOSSIL", "SAFARI")) {
@@ -400,6 +409,75 @@ public final class App implements AutoCloseable {
 		return sync.start(config.syncUrl, profiles.account(), profiles.hasProfile() ? p.name : null, profiles::context, this::imported, System.currentTimeMillis());
 	}
 
+	// ---- other players
+
+	/** Name of the player being looked at, or null while the own progression is shown. */
+	public @Nullable String checking() {
+		return checking;
+	}
+
+	/** Finished lookup, or null while it is running or failed. */
+	public @Nullable Checked checked() {
+		return checked;
+	}
+
+	/**
+	 * Looks up a player because the player asked for it.
+	 *
+	 * @param self    own name, whose account id is known without asking Mojang
+	 * @param profile fruit name, or null for the profile selected on Hypixel
+	 */
+	public void check(String player, @Nullable String profile, String self) {
+		checking = player;
+		checked = null;
+		lookup.start(config.syncUrl, player, player.equalsIgnoreCase(self) ? profiles.account() : null, profile, this::evaluateOther, System.currentTimeMillis());
+	}
+
+	private void evaluateOther(PlayerLookup.Found f) {
+		checking = f.player();
+		int id = ++revision;
+		var events = events();
+		PriceBook book = config.prices ? prices.book() : PriceBook.EMPTY;
+		var weights = config.weights();
+		var focus = config.focus;
+		ProfileData copy = f.data().copy();
+		worker.execute(() -> {
+			View v;
+			try {
+				v = new View(id, data, copy, events, book, weights, focus);
+			} catch (RuntimeException e) {
+				ProgressionMaster.LOGGER.error("Could not evaluate a looked-up profile", e);
+				client.execute(() -> {
+					stopChecking();
+					notifier.accept("Lookup failed", "The profile could not be evaluated");
+				});
+				return;
+			}
+			client.execute(() -> {
+				// Another lookup may have started, and its view gets a higher number.
+				if (f.player().equals(checking) && lookup.phase() == PlayerLookup.Phase.DONE && (checked == null || checked.view.revision < id)) {
+					checked = new Checked(f, v);
+				}
+			});
+		});
+	}
+
+	/** Back to the own progression. */
+	public void stopChecking() {
+		checking = null;
+		checked = null;
+		lookup.cancel();
+	}
+
+	/** Shows the own progression on the profile being played. Without a confirmed one, the last profile stays. */
+	public void checkOwn() {
+		stopChecking();
+		String playing = profiles.detected();
+		if (playing != null && !playing.equals(profile().key)) {
+			viewProfile(playing);
+		}
+	}
+
 	private void imported(ProfilePayload payload, ProgressionDataMapper.Result result) {
 		long before = profiles.context().generation();
 		SyncReport r = ProfileImport.apply(profiles, tracker, payload, result, System.currentTimeMillis());
@@ -592,6 +670,7 @@ public final class App implements AutoCloseable {
 		saveConfig();
 		worker.shutdownNow();
 		sync.close();
+		lookup.close();
 		prices.close();
 		election.close();
 		saves.close();

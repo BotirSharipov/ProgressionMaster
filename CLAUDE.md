@@ -24,7 +24,8 @@ Minecraft 26.2 (unobfuscated, Mojang names, no mappings), Java 25, Loader 0.20.1
 - Passive only: never send packets, clicks or commands.
 - API keys live only in the backend's environment. Imports start only when the player asks, never on a timer.
 - An API field that is missing is unknown, not zero, unless its rule says `zero`. Imports create no milestones or session XP. Precedence rules: `docs/API_INTEGRATION.md`.
-- Never claim the import works live: it was only tested with invented answers.
+- Looked-up players (`PlayerLookup`, `PlayerPage`) stay in memory and read-only; never write them to `ProfileManager`.
+- Never claim the import or lookups work live: they were only tested with invented answers.
 - Unknown is never incomplete and an unknown price is never 0. `Evaluator.Check.UNKNOWN` must stay distinct from `UNMET`.
 - Nothing is recorded until the server names the profile.
 - The client thread owns `ProfileData`; workers get `ProfileData.copy()`.

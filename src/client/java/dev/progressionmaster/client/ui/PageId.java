@@ -13,7 +13,7 @@ public enum PageId {
 	COMBAT(Category.COMBAT, "Activities"), SLAYERS(Category.SLAYERS, "Activities"), DUNGEONS(Category.DUNGEONS, "Activities"), MINING(Category.MINING, "Activities"),
 	FARMING(Category.FARMING, "Activities"), FISHING(Category.FISHING, "Activities"), FORAGING(Category.FORAGING, "Activities"), HUNTING(Category.HUNTING, "Activities"),
 	CRIMSON(Category.CRIMSON, "Activities"), RIFT(Category.RIFT, "Activities"), EVENTS(Category.EVENTS, "Activities"),
-	EQUIPMENT("Equipment", "Tools", "minecraft:diamond_chestplate"), ECONOMY("Economy", "Tools", "minecraft:gold_ingot"), SYNC("Sync", "Tools", "minecraft:ender_eye"), SETTINGS("Settings", "Tools", "minecraft:comparator"),
+	PLAYERS("Player check", "Tools", "minecraft:player_head"), EQUIPMENT("Equipment", "Tools", "minecraft:diamond_chestplate"), ECONOMY("Economy", "Tools", "minecraft:gold_ingot"), SYNC("Sync", "Tools", "minecraft:ender_eye"), SETTINGS("Settings", "Tools", "minecraft:comparator"),
 	SEARCH("Search", "", "minecraft:spyglass");
 
 	final String label;

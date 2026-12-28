@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+**Player check.** A new page shows the progression of any player, area by area, with filters and details.
+- `/pcheck` opens your own progression on the profile you are playing
+- `/pcheck <player> [profile]` looks up someone else. Without a profile name it takes the one they have selected
+- Needs an import address, like the profile import, and has not been tried against the live API yet
+- Shows only what that player's API settings share. Results are read-only and are not saved
+
 ## 1.1.0
 **Profile import (optional).** The mod can fill in most progress from Hypixel's API through a small backend you run yourself. It is off by default, starts only on request and has not been tried against the live API yet.
 - Sync page with setup guide, import report, differences to decide, and a checklist of menus that still help

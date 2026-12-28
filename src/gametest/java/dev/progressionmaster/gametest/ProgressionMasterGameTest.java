@@ -147,11 +147,70 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 			context.setScreen(() -> new MainScreen(null, app).show(PageId.EQUIPMENT));
 			context.waitTicks(6);
 			context.takeScreenshot("equipment-imported");
+			checking(context, app);
 			context.setScreen(() -> null);
 			context.runOnClient(c -> app.config().syncUrl = "");
 		} finally {
 			server.stop(0);
 		}
+	}
+
+	/** The commands as a player types them. The own name stands in for another one, because it needs no request to Mojang. */
+	private static void checking(ClientGameTestContext context, App app) {
+		command(context, "pcheck");
+		context.runOnClient(c -> {
+			c.gui.toastManager().clear();
+			check(c.gui.screen() instanceof MainScreen && app.checking() == null, "/pcheck shows the own progression");
+			check("Mango".equals(app.profile().name), "on the profile being played");
+		});
+		context.takeScreenshot("pcheck-own");
+		// Looking at a stored profile must not change what /pcheck shows.
+		context.runOnClient(c -> app.viewProfile("apple"));
+		command(context, "pcheck");
+		context.runOnClient(c -> check("Mango".equals(app.profile().name), "back to the profile being played"));
+
+		int known = context.computeOnClient(c -> app.profiles.all().size());
+		String before = context.computeOnClient(c -> app.profiles.serialize(app.profile()));
+		String self = context.computeOnClient(c -> c.getUser().getName());
+		command(context, "pcheck " + self + " mango");
+		context.waitFor(c -> app.checked() != null, 400);
+		context.waitTicks(5);
+		context.runOnClient(c -> {
+			check(app.checked().found().profile().name().equals("Mango") && app.checked().view().progress.overall().tiersDone() > 1000, "looked-up progress is missing");
+			check(app.profiles.all().size() == known && app.profiles.serialize(app.profile()).equals(before), "a lookup must not touch the own data");
+		});
+		context.takeScreenshot("pcheck-player");
+		context.runOnClient(c -> ((MainScreen) c.gui.screen()).select(app.data.objective("skill.combat")));
+		context.waitTicks(3);
+		context.takeScreenshot("pcheck-detail");
+		context.getInput().setCursorPos(700, 370);
+		context.runOnClient(c -> ((MainScreen) c.gui.screen()).select(null));
+		context.waitTicks(3);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+		context.takeScreenshot("pcheck-list");
+		size(context, 854, 480, 2);
+		context.runOnClient(c -> ((MainScreen) c.gui.screen()).select(null));
+		context.waitTicks(3);
+		context.takeScreenshot("small-pcheck");
+		size(context, 1920, 1080, 4);
+
+		command(context, "pcheck " + self + " banana");
+		context.waitFor(c -> app.lookup.error() != null, 400);
+		context.waitTicks(3);
+		context.runOnClient(c -> check(app.checked() == null && app.checking() != null, "a failed lookup must not show other progress"));
+		context.takeScreenshot("pcheck-unknown-profile");
+		context.runOnClient(c -> app.config().syncUrl = "");
+		command(context, "pcheck Someone_Else");
+		context.runOnClient(c -> check(app.lookup.error() != null, "without an address nothing is requested"));
+		context.takeScreenshot("pcheck-off");
+		context.runOnClient(c -> app.stopChecking());
+	}
+
+	private static void command(ClientGameTestContext context, String text) {
+		context.setScreen(() -> null);
+		context.runOnClient(c -> c.player.connection.sendCommand(text));
+		context.waitTicks(8);
 	}
 
 	private static double value(App app, String id) {

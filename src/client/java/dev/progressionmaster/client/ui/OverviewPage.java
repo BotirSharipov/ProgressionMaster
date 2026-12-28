@@ -198,9 +198,12 @@ final class OverviewPage implements Page {
 	}
 
 	private int categories(View v, int x, int y, int w) {
-		Ui ui = screen.ui;
-		ui.text("Progress by area", x + 1, y + 2, Theme.TEXT);
-		y += 14;
+		screen.ui.text("Progress by area", x + 1, y + 2, Theme.TEXT);
+		return areas(screen.ui, v, x, y + 14, w, "Not synced", c -> screen.show(PageId.of(c)));
+	}
+
+	/** Tiles with the progress of every area. */
+	static int areas(Ui ui, View v, int x, int y, int w, String unknown, java.util.function.Consumer<Category> open) {
 		int columns = Math.max(2, w / 128);
 		int cw = (w - (columns - 1) * 4) / columns;
 		int i = 0;
@@ -208,12 +211,12 @@ final class OverviewPage implements Page {
 			Progress.Totals t = v.progress.totals(c);
 			int cx = x + i % columns * (cw + 4);
 			int cy = y + i / columns * 32;
-			boolean hovered = ui.hit("cat:" + c, cx, cy, cw, 29, c.label(), b -> screen.show(PageId.of(c)));
+			boolean hovered = ui.hit("cat:" + c, cx, cy, cw, 29, c.label(), b -> open.accept(c));
 			ui.panel(cx, cy, cw, 29, hovered ? Theme.RAISED : Theme.PANEL);
 			ui.g.item(Icons.of(c.icon()), cx + 5, cy + 5);
 			ui.text(c.label(), cx + 26, cy + 5, Theme.TEXT);
 			boolean none = t.tiersDone() == 0 && t.unknown() == t.objectives();
-			String s = none ? "Not synced" : Fmt.percent(t.fraction());
+			String s = none ? unknown : Fmt.percent(t.fraction());
 			ui.text(s, cx + 26, cy + 15, Theme.FAINT);
 			if (!none) {
 				int bx = cx + 28 + ui.font.width("99.9%");

@@ -1,15 +1,15 @@
 # Development status
 
-1.1.0, 2026-12-27, on branch `feature/1.1.0`. Unit tests, backend tests and the in-game test pass; the interface was checked at 854x480 to 2560x1440 and GUI scales 1 to 4.
+1.2.0, 2026-12-28, on branch `feature/1.1.0`. Unit tests, backend tests and the in-game test pass; the interface was checked at 854x480 to 2560x1440 and GUI scales 1 to 4.
 
 ## Needs the owner
 1. Register a Hypixel application (`backend/README.md`). Without its key no profile can be imported.
 2. Decide where the backend runs and deploy it. Nothing was deployed and no cost was caused.
-3. Try one import with a real account and compare a few values with the game.
+3. Try one import and one `/pcheck <player>` with real accounts and compare a few values with the game.
 4. Merge and push `feature/1.1.0`.
 
 ## Not verified on live Hypixel
-**Profile import.** Tested only with invented answers that follow the published field names. Wrong or renamed fields would show up as unavailable areas or under "unknown fields" in `/pm debug`.
+**Profile import and player check.** Tested only with invented answers that follow the published field names. Wrong or renamed fields would show up as unavailable areas or under "unknown fields" in `/pm debug`.
 
 Everything below follows wiki captures and SkyHanni's patterns, but no live session was available:
 - Menu titles and lore of Slayer, Trophy Fish, Garden, Dungeoneering and essence shops

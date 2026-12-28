@@ -1,6 +1,6 @@
 # ProgressionMaster backend
 
-Reads one player's own SkyBlock profile for the ProgressionMaster mod. It is optional: the mod works fully without it.
+Reads SkyBlock profiles for the ProgressionMaster mod: your own for the import, or that of a player you look up with `/pcheck`. It is optional: the mod works fully without it.
 
 **State: tested only against invented data** (`npm test`, `npm run mock`). It has never talked to the real Hypixel API, because that needs an approved application.
 
@@ -28,7 +28,7 @@ The invented account is `00000000-0000-4000-8000-00000000000a`. In the mod, ente
 |---|---|
 | `GET /v1/status` | whether a key is configured |
 | `GET /v1/profiles/{account}` | id, name, mode and member count of each profile |
-| `GET /v1/sync/{account}/{profile}` | whitelisted fields of that player, co-op totals, garden, museum ids |
+| `GET /v1/sync/{account}/{profile}` | whitelisted fields of that player as far as their API settings share them, co-op totals, garden, museum ids |
 
 Everything else is refused. Ids must be UUIDs, and callers can never choose an upstream address, so this cannot be used as a general API proxy.
 
@@ -37,12 +37,12 @@ Everything else is refused. Ids must be UUIDs, and callers can never choose an u
 - `fields.json`, generated with the dataset, lists what is passed on. Other co-op members appear only inside sums, never by themselves.
 - 10 requests per minute and address, ten minutes of cache (never below five), one upstream request per question at a time, and a stop when Hypixel's remaining limit gets low.
 - Errors carry a short code. The log holds codes and durations, no ids, addresses or keys.
-- Not solved: anyone who knows an account id can ask for that profile, the same as on public profile websites. Proving ownership would need the player's Minecraft session, which the mod must not touch.
+- Anyone can ask for any account id, the same as on public profile websites. `/pcheck` relies on that. Only what a player's own API settings share is ever returned.
 
 ## Register the application (you need to do this)
 1. Read the [Hypixel developer policies](https://developer.hypixel.net/policies).
 2. Sign in at [developer.hypixel.net](https://developer.hypixel.net) and create an application for this project. A *Personal* application is meant for non-monetised projects; a *Production* one is needed for monetised services. Check the current wording before choosing.
-3. Suggested description: "Backend of the ProgressionMaster Fabric mod. When a player asks for it, reads that player's own SkyBlock profile, museum and garden to fill in a progress checklist. At most three requests per import, cached for ten minutes, no polling, no resale, not a general proxy."
+3. Suggested description: "Backend of the ProgressionMaster Fabric mod. When a player asks for it, reads a SkyBlock profile, museum and garden, either their own to fill in a progress checklist or that of another player they look up by name to view that player's progress. At most three requests per import or lookup, cached for ten minutes, no polling, no resale, not a general proxy."
 4. Keep the key out of Git, chats and the mod. Applications without requests for some weeks can be removed.
 
 ## Host it on Cloudflare

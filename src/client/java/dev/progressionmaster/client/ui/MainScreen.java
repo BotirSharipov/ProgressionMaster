@@ -86,6 +86,7 @@ public final class MainScreen extends Screen {
 			case SCHEDULE -> new SchedulePage(this);
 			case LEVELS -> new LevelsPage(this);
 			case GUIDE -> new GuidePage(this);
+			case PLAYERS -> new PlayerPage(this);
 			case EQUIPMENT -> new EquipmentPage(this);
 			case ECONOMY -> new EconomyPage(this);
 			case SYNC -> new SyncPage(this);
@@ -121,6 +122,11 @@ public final class MainScreen extends Screen {
 
 	@Nullable Objective selected() {
 		return selected;
+	}
+
+	/** Whether someone else's progression is on screen, which cannot be edited. */
+	boolean foreign() {
+		return page == PageId.PLAYERS && app.checking() != null;
 	}
 
 	public void notice(String text) {
@@ -254,16 +260,20 @@ public final class MainScreen extends Screen {
 		int y = HEADER + 7;
 		int cw = w - x - 8;
 		int ch = h - y - 7;
-		View v = app.view();
-		if (v == null) {
+		Page current = page(page);
+		View v = current.view(app.view());
+		if (v == null && !current.drawsWithoutView()) {
 			ui.text("Reading your progress...", x, y + 4, Theme.MUTED);
 		} else {
 			boolean split = cw >= DETAILS + 230;
-			if (selected != null && !split) {
+			if (selected == null || v == null) {
+				current.draw(v, x, y, cw, ch);
+			} else if (!split) {
 				details.draw(v, selected, x, y, cw, ch);
 			} else {
-				int content = selected == null ? cw : cw - DETAILS - 7;
-				page(page).draw(v, x, y, content, ch);
+				int content = cw - DETAILS - 7;
+				current.draw(v, x, y, content, ch);
+				// The page may have closed the details.
 				if (selected != null) {
 					details.draw(v, selected, x + content + 7, y, DETAILS, ch);
 				}
@@ -466,8 +476,8 @@ public final class MainScreen extends Screen {
 		}
 		if (field != null) {
 			if (event.isConfirmation()) {
-				page(page).opened();
 				field.setFocused(false);
+				page(page).submitted(fields.entrySet().stream().filter(e -> e.getValue() == field).map(Map.Entry::getKey).findFirst().orElse(""));
 				return true;
 			}
 			return field.keyPressed(event) || true;
