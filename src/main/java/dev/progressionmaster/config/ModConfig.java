@@ -1,5 +1,6 @@
 package dev.progressionmaster.config;
 
+import dev.progressionmaster.engine.BestiaryRanking;
 import dev.progressionmaster.engine.Focus;
 import dev.progressionmaster.engine.Weights;
 import dev.progressionmaster.price.PriceService;
@@ -9,13 +10,13 @@ import java.util.function.UnaryOperator;
 
 /** User settings. Every field has a safe default, and {@link #repaired} fixes hand-edited files. */
 public final class ModConfig {
-	public static final int SCHEMA = 2;
+	public static final int SCHEMA = 3;
 
-	/** Schema 2 adds profile import and the first-start guide, which players of earlier versions do not need. */
+	/** Schema 2 adds profile import and the first-start guide, which players of earlier versions do not need. Schema 3 adds the automatic first import and the Bestiary ranking. */
 	public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(o -> {
 		o.addProperty("setupDone", true);
 		return o;
-	});
+	}, o -> o);
 
 	public static final class Hud {
 		public boolean enabled = true;
@@ -30,6 +31,7 @@ public final class ModConfig {
 		public boolean goal = true;
 		public boolean suggestion;
 		public boolean daily;
+		public boolean bestiary = true;
 	}
 
 	public int schemaVersion = SCHEMA;
@@ -37,6 +39,9 @@ public final class ModConfig {
 	public boolean setupDone;
 	/** Address of a ProgressionMaster backend; empty turns profile import off. */
 	public String syncUrl = "";
+	/** Imports a profile once by itself when it is played for the first time. */
+	public boolean autoImport = true;
+	public BestiaryRanking.Order bestiaryOrder = BestiaryRanking.Order.EASIEST;
 	/** Allows saving menus for bug reports. */
 	public boolean debug;
 	public boolean reducedMotion;
@@ -62,6 +67,7 @@ public final class ModConfig {
 		uiScale = Math.clamp(uiScale, 0, 8);
 		if (auctions == null) auctions = PriceService.AuctionSource.COMMUNITY;
 		if (focus == null) focus = Focus.BALANCED;
+		if (bestiaryOrder == null) bestiaryOrder = BestiaryRanking.Order.EASIEST;
 		if (hud == null) hud = new Hud();
 		syncUrl = syncUrl == null ? "" : syncUrl.strip();
 		weightXp = clamp(weightXp, 0, 2, 1);

@@ -5,8 +5,10 @@ import dev.progressionmaster.client.App;
 import dev.progressionmaster.client.View;
 import dev.progressionmaster.client.game.GameWatcher;
 import dev.progressionmaster.config.ModConfig;
+import dev.progressionmaster.data.Category;
 import dev.progressionmaster.data.Objective;
 import dev.progressionmaster.data.Recurring;
+import dev.progressionmaster.engine.BestiaryRanking;
 import dev.progressionmaster.engine.GoalPlanner;
 import dev.progressionmaster.engine.Recommendation;
 import dev.progressionmaster.engine.State;
@@ -104,6 +106,18 @@ public final class HudRenderer implements HudElement {
 				lines.add(new Line("Try: " + l.getFirst().status().objective().name(), l.getFirst().xp() > 0 ? "+" + l.getFirst().xp() + " XP" : "", -1, 0));
 			} else if (sample) {
 				lines.add(new Line("Try: a suggestion", "+10 XP", -1, 0));
+			}
+		}
+		if (hud.bestiary) {
+			List<BestiaryRanking.Entry> next = BestiaryRanking.open(v.bestiary(app.config().bestiaryOrder), 3);
+			if (!next.isEmpty() || sample) {
+				lines.add(new Line("Next Bestiary tiers", "", -1, 0));
+			}
+			for (BestiaryRanking.Entry e : next) {
+				lines.add(new Line(e.status().objective().name() + " " + e.tier(), "up to " + Fmt.compact(Math.ceil(e.left())), e.status().tierFraction(), e.status().objective().category().color()));
+			}
+			if (sample && next.isEmpty()) {
+				lines.add(new Line("A family 12", "up to 40", 0.6, Category.BESTIARY.color()));
 			}
 		}
 		if (hud.daily) {

@@ -22,7 +22,7 @@ Minecraft 26.2 (unobfuscated, Mojang names, no mappings), Java 25, Loader 0.20.1
 
 ## Rules
 - Passive only: never send packets, clicks or commands.
-- API keys live only in the backend's environment. Imports start only when the player asks, never on a timer.
+- API keys live only in the backend's environment. Imports start when the player asks, and once by themselves for a profile that was never imported (`autoImport`); never on a timer. Lookups of other players only on request.
 - An API field that is missing is unknown, not zero, unless its rule says `zero`. Imports create no milestones or session XP. Precedence rules: `docs/API_INTEGRATION.md`.
 - Looked-up players (`PlayerLookup`, `PlayerPage`) stay in memory and read-only; never write them to `ProfileManager`.
 - Never claim the import or lookups work live: they were only tested with invented answers.

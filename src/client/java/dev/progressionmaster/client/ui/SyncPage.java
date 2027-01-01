@@ -128,7 +128,7 @@ final class SyncPage implements Page {
 			y += 21;
 		}
 		screen.drawField("backend", x + 9, y, w - 62);
-		ui.button("sync:url", "Save", x + w - 49, y, 40, 14, false, "Leave the field empty to turn the import off", () -> {
+		ui.button("sync:url", "Save", x + w - 49, y, 40, 14, false, "New profiles are imported once by themselves; see Settings. Leave the field empty to turn the import off", () -> {
 			String url = screen.fieldText("backend").strip();
 			if (!url.isEmpty() && ProfileSyncService.base(url) == null) {
 				screen.notice("The address must start with https://");

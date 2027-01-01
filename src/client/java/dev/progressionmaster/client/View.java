@@ -3,6 +3,7 @@ package dev.progressionmaster.client;
 import dev.progressionmaster.calendar.EventClock;
 import dev.progressionmaster.data.Dataset;
 import dev.progressionmaster.engine.ActivityReport;
+import dev.progressionmaster.engine.BestiaryRanking;
 import dev.progressionmaster.engine.Costs;
 import dev.progressionmaster.engine.Focus;
 import dev.progressionmaster.engine.GoalPlanner;
@@ -36,6 +37,7 @@ public final class View {
 	private final Weights weights;
 	private final Map<Focus, List<Recommendation>> ranked = new HashMap<>();
 	private final Map<Focus, List<Status>> waiting = new HashMap<>();
+	private final Map<BestiaryRanking.Order, List<BestiaryRanking.Entry>> bestiary = new HashMap<>();
 	private final Map<Focus, ActivityReport> activities = new HashMap<>();
 
 	View(int revision, Dataset data, ProfileData profile, Map<String, EventClock.Window> events, PriceBook prices, Weights weights, Focus focus) {
@@ -60,6 +62,10 @@ public final class View {
 			activities.put(f, ActivityReport.of(f, progress));
 		}
 		return activities.get(f);
+	}
+
+	public List<BestiaryRanking.Entry> bestiary(BestiaryRanking.Order order) {
+		return bestiary.computeIfAbsent(order, k -> BestiaryRanking.of(progress, k));
 	}
 
 	public List<Status> waiting(Focus f) {

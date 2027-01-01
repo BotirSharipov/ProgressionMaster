@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+**Bestiary at a glance.** The Bestiary page now opens with the families nearest to their next tier.
+- *Easiest* weighs the kills left by how hard the mob is to farm, an estimate based on Hypixel's tier sizes. *Closest* goes by kills alone. *All families* is the list from before
+- The HUD shows the first three. Turn it off under `/pm hud`
+- Level-ups in chat move a family to its new tier. Kills in between are not seen, so numbers read "up to"
+
+**Changed**
+- If an import address is set, a profile that was never imported is imported once by itself when you play it. Turn it off in the settings. If it fails, it is tried again after the next game start
+
+**Fixed**
+- Bestiary level-ups in chat were never recognised, because the message is spread over several lines
+
 ## 1.2.1
 **Fixed**
 - In the Rift the tab list prints the profile name backwards, which created a second, empty profile such as "IwiK" and made imports fail

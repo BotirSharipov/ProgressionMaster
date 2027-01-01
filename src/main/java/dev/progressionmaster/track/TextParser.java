@@ -1,5 +1,6 @@
 package dev.progressionmaster.track;
 
+import dev.progressionmaster.data.Category;
 import dev.progressionmaster.data.Dataset;
 import dev.progressionmaster.data.Objective;
 import dev.progressionmaster.profile.GameMode;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Reads chat, the action bar, the tab list and the sidebar. Chat patterns match whole lines from their first character,
@@ -18,6 +20,10 @@ public final class TextParser {
 	private static final Pattern PROFILE = Pattern.compile("^(?:You are playing on profile|Your profile was changed to): ([A-Za-z]+)( \\(Co-op\\))?$");
 	private static final Pattern PROFILE_ID = Pattern.compile("^Profile ID: ([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12})$");
 	private static final Pattern SKILL = Pattern.compile("^(SKILL|DUNGEON|COLLECTION|BESTIARY|GARDEN) (?:LEVEL UP|MILESTONE)? ?(.+?) (?:(\\w+) ?\u279c ?)?([IVXLC]+|\\d+)$");
+	/** Family line of a Bestiary message, for example "Zealot XI\u27a1XII". */
+	private static final Pattern FAMILY = Pattern.compile("^(.+?) (?:\\w+ ?[\u279c\u27a1] ?)?([IVXLC]+|\\d+)$");
+	/** A Bestiary message that never ended is given up after this many lines. */
+	private static final int BLOCK = 15;
 	private static final Pattern SLAYER = Pattern.compile("^LVL UP! ?\\W? ?(\\w+) Slayer LVL (\\d+)!?$");
 	private static final Pattern LEVEL_UP = Pattern.compile("^SKYBLOCK LEVEL UP(?:! | )(?:Level )?(?:\\d+ ?\u279c ?)?(\\d+)$");
 	private static final Pattern DONATED = Pattern.compile("^You donated your (.+) to the Museum!$");
@@ -34,6 +40,10 @@ public final class TextParser {
 
 	private final Dataset data;
 	private final Names names;
+	/** Island from the tab list, which tells apart families that share a name. */
+	private String island = "";
+	/** Lines left in which the family of a Bestiary message may follow its title. */
+	private int bestiaryLines;
 
 	public TextParser(Dataset data) {
 		this.data = data;
@@ -49,6 +59,19 @@ public final class TextParser {
 	}
 
 	private void line(String s, Reading out) {
+		if (s.equals("BESTIARY")) {
+			bestiaryLines = BLOCK;
+			return;
+		}
+		if (bestiaryLines > 0) {
+			bestiaryLines = s.startsWith("\u25ac") ? 0 : bestiaryLines - 1;
+			Matcher f = FAMILY.matcher(s);
+			if (f.matches() && family(f.group(1)) != null) {
+				bestiaryLines = 0;
+				levelUp("BESTIARY", f.group(1), Roman.parse(f.group(2)), out);
+				return;
+			}
+		}
 		Matcher m = PROFILE.matcher(s);
 		if (m.matches()) {
 			out.profile = m.group(1);
@@ -103,13 +126,21 @@ public final class TextParser {
 			case "SKILL" -> data.objective("skill." + Text.key(name));
 			case "DUNGEON" -> Text.key(name).endsWith("catacombs") ? data.objective("dungeon.catacombs") : data.objective("dungeon.class." + Text.key(name));
 			case "COLLECTION" -> names.find(name, "collection.", "boss.");
-			case "BESTIARY" -> names.find(name, "bestiary.");
+			case "BESTIARY" -> family(name);
 			case "GARDEN" -> names.find(name + " milestone", "garden.milestone.");
 			default -> null;
 		};
 		if (o != null && level <= o.tiers().size()) {
 			out.atLeast(o.id(), o.tiers().get(level - 1).at());
 		}
+	}
+
+	private @Nullable Objective family(String name) {
+		Objective only = names.find(name, "bestiary.");
+		if (only != null || island.isEmpty()) {
+			return only;
+		}
+		return data.in(Category.BESTIARY).stream().filter(o -> Text.key(o.name()).equals(Text.key(name)) && Text.key(o.sub()).equals(island)).findFirst().orElse(null);
 	}
 
 	/** Action bar text such as "+5 SkyBlock XP (Combat Level) (45/100)". */
@@ -168,6 +199,7 @@ public final class TextParser {
 	}
 
 	private void area(String name, Reading out) {
+		island = Text.key(name).replaceFirst("^the catacombs", "catacombs");
 		Objective o = names.find(name, "area.");
 		if (o != null) {
 			out.set(o.id(), 1);

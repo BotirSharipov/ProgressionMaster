@@ -91,6 +91,37 @@ class TrackingTest {
 		assertEquals(1055, value(same.get(1).id()));
 	}
 
+	/** Layout as documented by SkyHanni's CompactBestiaryChatMessage: a border, a title alone on its line, then the family. */
+	private void bestiaryMessage(TextParser text, String family) {
+		for (String s : java.util.List.of("\u00a73\u00a7l\u25ac\u25ac\u25ac\u25ac", "\u00a7f                \u00a76\u00a7lBESTIARY", family, "", "\u00a7f     Some reward 5", "\u00a73\u00a7l\u25ac\u25ac\u25ac\u25ac")) {
+			tracker.apply(p, text.chat(s), Origin.CHAT, NOW);
+		}
+	}
+
+	@Test
+	void bestiaryLevelUpsSpreadOverSeveralLinesAreRead() {
+		TextParser text = new TextParser(DATA);
+		bestiaryMessage(text, "\u00a7f          \u00a72Zealot \u00a78XI\u27a1\u00a7eXII");
+		assertEquals(120, value("bestiary.combat_3.zealot"));
+		assertTrue(p.value("bestiary.combat_3.zealot").minimum(), "the kills since then are not known");
+		bestiaryMessage(text, "Zealot 12\u27a113");
+		assertEquals(200, value("bestiary.combat_3.zealot"));
+		assertTrue(text.chat("Zealot 20").isEmpty(), "the block has ended");
+		text.chat("BESTIARY");
+		assertTrue(text.chat("[MVP+] Someone: Zealot 20").isEmpty());
+	}
+
+	@Test
+	void bestiaryLevelUpsUseTheIslandForSharedNames() {
+		TextParser text = new TextParser(DATA);
+		bestiaryMessage(text, "Enderman IV\u27a1V");
+		assertNull(p.value("bestiary.dynamic.enderman"), "ambiguous without the island");
+		text.tab("Area: The End", new dev.progressionmaster.track.Reading());
+		bestiaryMessage(text, "Enderman IV\u27a1V");
+		assertNull(p.value("bestiary.dynamic.enderman"));
+		assertNotNull(p.value("bestiary.combat_3.enderman"));
+	}
+
 	@Test
 	void slayerMenuReadsLevelAndExperience() {
 		open(menu("Slayer", slot(10, "Revenant Horror", "Zombie Slayer: LVL 3", "Progress to LVL 4: 25%", "400/1,000")));

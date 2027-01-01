@@ -106,6 +106,8 @@ public final class App implements AutoCloseable {
 	private long lastSync;
 	private String lastRecognised = "none";
 	private long captureUntil;
+	/** Profiles whose automatic import was started since the game started; a failed one waits for the next start. */
+	private final Set<String> autoImported = new HashSet<>();
 	private @Nullable String checking;
 	private @Nullable Checked checked;
 
@@ -201,6 +203,7 @@ public final class App implements AutoCloseable {
 			if (usedPrices != prices.book()) {
 				dirty = true;
 			}
+			importOnce(now);
 		}
 		if (dirty && !computing && ticks % 4 == 0) {
 			compute();
@@ -406,7 +409,21 @@ public final class App implements AutoCloseable {
 
 	// ---- profile import and diagnostics
 
-	/** Starts an import because the player asked for one. @return null when it started, otherwise why not */
+	/** Imports a profile once by itself: when the server has confirmed it and it was never imported before. */
+	private void importOnce(long now) {
+		ProfileData p = profile();
+		// Without the id the import would be dropped as soon as the server sends it.
+		if (!config.autoImport || config.syncUrl.isBlank() || !profiles.tracking() || p.profileId == null || p.sync != null || sync.running() || now < sync.nextAt()
+				|| !autoImported.add(p.key)) {
+			return;
+		}
+		SyncException e = syncNow();
+		if (e != null) {
+			ProgressionMaster.LOGGER.warn("Automatic import did not start: {}", e.getMessage());
+		}
+	}
+
+	/** Starts an import because the player asked for one, or the first one of a profile. @return null when it started, otherwise why not */
 	public @Nullable SyncException syncNow() {
 		ProfileData p = profile();
 		return sync.start(config.syncUrl, profiles.account(), profiles.hasProfile() ? p.name : null, profiles::context, this::imported, System.currentTimeMillis());

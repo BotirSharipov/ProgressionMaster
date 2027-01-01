@@ -92,6 +92,7 @@ public final class MainScreen extends Screen {
 			case SYNC -> new SyncPage(this);
 			case SETTINGS -> new SettingsPage(this);
 			case SEARCH -> new SearchPage(this);
+			case BESTIARY -> new BestiaryPage(this);
 			default -> new CategoryPage(this, k.category);
 		});
 	}

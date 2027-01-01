@@ -331,6 +331,9 @@ class AdvisorTest {
 		assertEquals(3, old.uiScale);
 		assertEquals("", old.syncUrl);
 		assertFalse(old.debug);
+		assertTrue(old.autoImport);
+		assertTrue(old.hud.bestiary);
+		assertEquals(dev.progressionmaster.engine.BestiaryRanking.Order.EASIEST, old.bestiaryOrder);
 		assertFalse(new ModConfig().setupDone);
 	}
 

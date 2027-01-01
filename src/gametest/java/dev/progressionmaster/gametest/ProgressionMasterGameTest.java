@@ -249,6 +249,11 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(value(app, "skill.combat") == 25, "level up message was missed");
 		context.takeScreenshot("notification");
+		for (String s : List.of("\u00a73\u00a7l\u25ac\u25ac\u25ac\u25ac", "          \u00a76\u00a7lBESTIARY", "     \u00a72Zealot \u00a78XI\u27a1\u00a7eXII", "\u00a73\u00a7l\u25ac\u25ac\u25ac\u25ac")) {
+			world.getServer().runCommand("tellraw @a \"" + s + "\"");
+		}
+		context.waitTicks(5);
+		check(value(app, "bestiary.combat_3.zealot") == 120, "Bestiary level up was missed");
 
 		world.getServer().runCommand("tellraw @a \"\u00a7aYour profile was changed to: \u00a7eApple\"");
 		context.waitTicks(5);
@@ -299,8 +304,10 @@ public final class ProgressionMasterGameTest implements FabricClientGameTest {
 		shot(context, app, "small-sync", PageId.SYNC, null);
 		shot(context, app, "small-overview", PageId.OVERVIEW, null);
 		shot(context, app, "small-mining", PageId.MINING, null);
+		shot(context, app, "small-bestiary", PageId.BESTIARY, null);
 		shot(context, app, "small-detail", PageId.MINING, "mining.commissions");
 		size(context, 2560, 1440, 3);
+		shot(context, app, "large-bestiary", PageId.BESTIARY, null);
 		shot(context, app, "large-farming", PageId.FARMING, "farming.jacob_gold.wheat");
 		size(context, 1280, 720, 1);
 		shot(context, app, "gui1-bestiary", PageId.BESTIARY, null);

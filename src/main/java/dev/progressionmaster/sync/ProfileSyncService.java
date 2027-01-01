@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Imports a profile through ProgressionMaster's own backend, and only when the player asks for it. Hypixel does not
+ * Imports a profile through ProgressionMaster's own backend, when the player asks for it and once for each new profile. Hypixel does not
  * allow polling profiles, so nothing here runs on a timer. The game thread starts a sync and receives the result; an
  * answer for a context that is no longer active is dropped.
  */

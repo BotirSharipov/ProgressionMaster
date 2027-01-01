@@ -21,7 +21,7 @@ mod  --HTTPS, account id + profile id-->  backend  --API-Key-->  api.hypixel.net
 A backend is needed because Hypixel's profile endpoints require an application key, keys must not be shipped in a jar, and players may not be asked for theirs. The code is in `backend/`; see its README for running, hosting and registration.
 
 ### Steps in the mod
-1. The player presses *Sync profile* or types `/pm sync`. Nothing runs on a timer, and there is a one minute pause between imports.
+1. The player presses *Sync profile* or types `/pm sync`. A profile that was never imported is also imported once by itself after the server has named it and sent its id (`App.importOnce`, setting `autoImport`). A failed automatic import is not repeated until the next game start. Nothing runs on a timer, and there is a one minute pause between imports.
 2. `ProfileSyncService` finds the profile by id, or by name the first time, and downloads it on its own thread.
 3. `ProgressionDataMapper` turns the answer into a `Reading`, the same object menus produce, following the rules in `data/api_map.json`. A renamed API field is a data change.
 4. `ProfileImport` stores it on the client thread with the origin *API* and the time Hypixel's data was fetched. If the profile changed meanwhile, the answer is dropped.

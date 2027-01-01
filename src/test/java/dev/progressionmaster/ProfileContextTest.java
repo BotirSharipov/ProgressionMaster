@@ -56,6 +56,76 @@ class ProfileContextTest {
 		return Samples.menu("Your Skills", Samples.slot(19, "Combat " + combat, "Progress to Level X: 0%"));
 	}
 
+	private void seconds(int n) {
+		for (int i = 0; i < n * 20; i++) {
+			app.tick(true);
+			for (Runnable r = client.poll(); r != null; r = client.poll()) {
+				r.run();
+			}
+		}
+	}
+
+	@Test
+	void aProfileIsImportedOnceByItself() throws Exception {
+		var requests = new java.util.concurrent.atomic.AtomicInteger();
+		var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+		byte[] body = java.nio.file.Files.readAllBytes(Path.of("src/test/resources/api/mango.json"));
+		server.createContext("/", x -> {
+			requests.incrementAndGet();
+			x.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+			x.sendResponseHeaders(200, body.length);
+			x.getResponseBody().write(body);
+			x.close();
+		});
+		server.start();
+		try {
+			app.config().syncUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+			app.onChat("You are playing on profile: Mango");
+			seconds(2);
+			assertFalse(app.sync.running(), "the id has not arrived yet");
+			app.config().autoImport = false;
+			app.onChat("Profile ID: " + ID_1);
+			seconds(2);
+			assertFalse(app.sync.running(), "turned off");
+			app.config().autoImport = true;
+			seconds(1);
+			long end = System.currentTimeMillis() + 20_000;
+			while (app.profile().sync == null && System.currentTimeMillis() < end) {
+				Thread.sleep(20);
+				seconds(1);
+			}
+			assertNotNull(app.profile().sync, String.valueOf(app.sync.error()));
+			assertEquals(1, requests.get());
+			restart();
+			app.config().syncUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+			app.onChat("You are playing on profile: Mango");
+			app.onChat("Profile ID: " + ID_1);
+			seconds(3);
+			assertFalse(app.sync.running());
+			assertEquals(1, requests.get(), "already imported");
+		} finally {
+			server.stop(0);
+		}
+	}
+
+	@Test
+	void aFailedAutomaticImportIsNotRepeated() throws Exception {
+		app.config().syncUrl = "http://127.0.0.1:1";
+		app.onChat("You are playing on profile: Mango");
+		app.onChat("Profile ID: " + ID_1);
+		seconds(1);
+		long end = System.currentTimeMillis() + 20_000;
+		while (app.sync.error() == null && System.currentTimeMillis() < end) {
+			Thread.sleep(20);
+			seconds(1);
+		}
+		assertNotNull(app.sync.error());
+		long next = app.sync.nextAt();
+		seconds(5);
+		assertEquals(next, app.sync.nextAt());
+		assertNull(app.profile().sync);
+	}
+
 	private void restart() throws Exception {
 		app.close();
 		client.clear();

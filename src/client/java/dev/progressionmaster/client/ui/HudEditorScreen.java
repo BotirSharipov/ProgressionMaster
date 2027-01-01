@@ -53,8 +53,8 @@ public final class HudEditorScreen extends Screen {
 		ui.text("HUD", x + 9, y + 8, Theme.TEXT);
 		ui.button("enabled", hud.enabled ? "On" : "Off", x + w - 43, y + 5, 34, 14, hud.enabled, null, () -> hud.enabled = !hud.enabled);
 		ui.text(ui.fit("Drag it to move, scroll over it to resize", w - 18), x + 9, y + 23, Theme.MUTED);
-		String[] labels = {"Level", "Session XP", "Pinned", "Goal", "Suggestion", "Daily tasks"};
-		boolean[] on = {hud.level, hud.session, hud.pinned, hud.goal, hud.suggestion, hud.daily};
+		String[] labels = {"Level", "Session XP", "Pinned", "Goal", "Suggestion", "Daily tasks", "Bestiary"};
+		boolean[] on = {hud.level, hud.session, hud.pinned, hud.goal, hud.suggestion, hud.daily, hud.bestiary};
 		int cx = x + 9;
 		int cy = y + 37;
 		for (int i = 0; i < labels.length; i++) {
@@ -85,7 +85,8 @@ public final class HudEditorScreen extends Screen {
 			case 2 -> hud.pinned = !hud.pinned;
 			case 3 -> hud.goal = !hud.goal;
 			case 4 -> hud.suggestion = !hud.suggestion;
-			default -> hud.daily = !hud.daily;
+			case 5 -> hud.daily = !hud.daily;
+			default -> hud.bestiary = !hud.bestiary;
 		}
 	}
 
