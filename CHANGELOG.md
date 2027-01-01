@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+**Fixed**
+- In the Rift the tab list prints the profile name backwards, which created a second, empty profile such as "IwiK" and made imports fail
+- Items carried in the Rift could replace the ordinary inventory
+
 ## 1.2.0
 **Player check.** A new page shows the progression of any player, area by area, with filters and details.
 - `/pcheck` opens your own progression on the profile you are playing

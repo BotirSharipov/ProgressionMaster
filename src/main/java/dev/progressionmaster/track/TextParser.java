@@ -24,6 +24,8 @@ public final class TextParser {
 	private static final Pattern TROPHY = Pattern.compile("^TROPHY FISH! You caught (?:an? )?(.+) (BRONZE|SILVER|GOLD|DIAMOND)!$");
 	private static final Pattern XP_GAIN = Pattern.compile("\\+(\\d+) SkyBlock XP \\(([^()]+)\\) \\((\\d+)/100\\)");
 	private static final Pattern TAB_PROFILE = Pattern.compile("^Profile: ([A-Za-z]+)(.*)$");
+	/** Profile names are capitalised, so a capital at the end instead of the start means the name is reversed. */
+	private static final Pattern TAB_MIRRORED = Pattern.compile("^Profile: [a-z][A-Za-z]*[A-Z](?![A-Za-z]).*$");
 	private static final Pattern TAB_AREA = Pattern.compile("^(?:Area|Dungeon): (.+)$");
 	private static final Pattern TAB_LEVEL = Pattern.compile("^SB Level: \\[(\\d+)] (\\d+)/100 XP$");
 	private static final Pattern TAB_SKILL = Pattern.compile("^(\\w+) (\\d+): ([\\d.]+)%$");
@@ -119,6 +121,11 @@ public final class TextParser {
 			out.levelXp = Integer.parseInt(m.group(3));
 		}
 		return out;
+	}
+
+	/** Whether this is the tab list of the Rift, which prints the profile name backwards: "iwiK" instead of "Kiwi". */
+	public static boolean mirrored(List<String> lines) {
+		return lines.stream().anyMatch(l -> TAB_MIRRORED.matcher(Text.clean(l)).matches());
 	}
 
 	/** One line of the tab list. The Rift prints names backwards there, so callers skip it while in the Rift. */

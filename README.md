@@ -6,7 +6,7 @@ It reads your progress from the menus you open, compares it with over 2,900 sour
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.2 (Java 25).
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 and `ProgressionMaster-1.2.0+26.2.jar` into your `mods` folder.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 and `ProgressionMaster-1.2.1+26.2.jar` into your `mods` folder.
 3. Mod Menu is optional.
 
 ## First steps

@@ -1,6 +1,6 @@
 # Development status
 
-1.2.0, 2026-12-28, on branch `feature/1.1.0`. Unit tests, backend tests and the in-game test pass; the interface was checked at 854x480 to 2560x1440 and GUI scales 1 to 4.
+1.2.1, 2026-12-29, on branch `feature/1.1.0`. Unit tests, backend tests and the in-game test pass; the interface was checked at 854x480 to 2560x1440 and GUI scales 1 to 4.
 
 ## Needs the owner
 1. Register a Hypixel application (`backend/README.md`). Without its key no profile can be imported.
@@ -9,7 +9,7 @@
 4. Merge and push `feature/1.1.0`.
 
 ## Not verified on live Hypixel
-**Profile import and player check.** Tested only with invented answers that follow the published field names. Wrong or renamed fields would show up as unavailable areas or under "unknown fields" in `/pm debug`.
+**Profile import and player check.** On 2026-12-29 one real answer was fetched through the backend and mapped outside the game: all 129 Rift entries were read. A complete import inside the game has not been confirmed; everything else was tested only with invented answers. Wrong or renamed fields would show up as unavailable areas or under "unknown fields" in `/pm debug`.
 
 Everything below follows wiki captures and SkyHanni's patterns, but no live session was available:
 - Menu titles and lore of Slayer, Trophy Fish, Garden, Dungeoneering and essence shops

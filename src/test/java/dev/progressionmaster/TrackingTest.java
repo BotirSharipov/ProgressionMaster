@@ -221,6 +221,14 @@ class TrackingTest {
 	}
 
 	@Test
+	void mirroredProfileNameMarksTheRift() {
+		assertTrue(TextParser.mirrored(java.util.List.of("Info", " Profile: iwiK")));
+		assertTrue(TextParser.mirrored(java.util.List.of("Profile: iwiK \u2672")));
+		assertFalse(TextParser.mirrored(java.util.List.of("Profile: Kiwi", "Area: Hub")));
+		assertFalse(TextParser.mirrored(java.util.List.of("Area: Hub")));
+	}
+
+	@Test
 	void misreadingCannotUndoProgressButManualEntriesCanBeCorrected() {
 		set(p, "skill.combat", 40);
 		Reading low = new Reading();

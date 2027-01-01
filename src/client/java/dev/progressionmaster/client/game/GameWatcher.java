@@ -3,6 +3,7 @@ package dev.progressionmaster.client.game;
 import dev.progressionmaster.client.App;
 import dev.progressionmaster.client.ui.MainScreen;
 import dev.progressionmaster.profile.OwnedItem;
+import dev.progressionmaster.track.TextParser;
 import dev.progressionmaster.util.Text;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -95,14 +96,16 @@ public final class GameWatcher {
 		if (!onSkyBlock || ticks - profileAt < SWITCH_DELAY) {
 			return;
 		}
-		if (!rift) {
-			List<String> lines = new ArrayList<>();
-			for (PlayerInfo info : client.player.connection.getListedOnlinePlayers()) {
-				Component name = info.getTabListDisplayName();
-				if (name != null) {
-					lines.add(name.getString());
-				}
+		List<String> lines = new ArrayList<>();
+		for (PlayerInfo info : client.player.connection.getListedOnlinePlayers()) {
+			Component name = info.getTabListDisplayName();
+			if (name != null) {
+				lines.add(name.getString());
 			}
+		}
+		// The sidebar symbol alone was missed on the live server.
+		rift |= TextParser.mirrored(lines);
+		if (!rift) {
 			app.onTab(lines);
 		}
 		if (ticks % (SECOND * 5) == 0) {

@@ -368,6 +368,9 @@ public final class App implements AutoCloseable {
 	}
 
 	public void onTab(List<String> lines) {
+		if (TextParser.mirrored(lines)) {
+			return;
+		}
 		Reading r = new Reading();
 		lines.forEach(l -> texts.tab(l, r));
 		if (r.profile != null && !profiles.names(r.profile)) {

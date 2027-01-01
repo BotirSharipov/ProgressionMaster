@@ -188,4 +188,16 @@ class ProfileContextTest {
 		assertEquals(1, app.profile().history.size());
 		assertNull(app.view(), "results have to be worked out again");
 	}
+
+	@Test
+	void mirroredTabListOfTheRiftKeepsTheProfile() {
+		app.onChat("You are playing on profile: Kiwi");
+		app.onChat("Profile ID: " + ID_1);
+		for (int i = 0; i < 5; i++) {
+			app.onTab(List.of("Profile: iwiK", "SB Level: [343] 37/100 XP"));
+		}
+		assertEquals("Kiwi", app.profile().name);
+		assertEquals(ID_1, app.profile().profileId);
+		assertEquals(1, app.profiles.all().size());
+	}
 }
